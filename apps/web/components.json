@@ -17,6 +17,6 @@
     "hooks": "@/hooks"
   },
   "registries": {
-    "@neobrutalism": "https://neobrutalism.dev/r/{name}.json"
+    "@neobrutalism": "https://neobrutalism.com/r/base/{name}.json"
   }
 }

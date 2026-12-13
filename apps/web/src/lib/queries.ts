@@ -1,0 +1,49 @@
+import { queryOptions } from "@tanstack/react-query";
+import { api, unwrap } from "./api";
+import { authClient } from "./auth-client";
+
+export const sessionQuery = queryOptions({
+  queryKey: ["session"],
+  queryFn: async () => (await authClient.getSession()).data ?? null,
+  staleTime: 5 * 60_000,
+});
+
+export const groupsQuery = queryOptions({
+  queryKey: ["groups"],
+  queryFn: () => unwrap(api.groups.$get()),
+});
+
+const fetchGroup = (id: string) => unwrap(api.groups[":id"].$get({ param: { id } }));
+
+export const groupQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["groups", id],
+    queryFn: () => fetchGroup(id),
+  });
+
+export const invitesQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["groups", id, "invites"],
+    queryFn: () => unwrap(api.groups[":id"].invites.$get({ param: { id } })),
+  });
+
+export const invitePreviewQuery = (code: string) =>
+  queryOptions({
+    queryKey: ["invite", code],
+    queryFn: () => unwrap(api.invites[":code"].$get({ param: { code } })),
+  });
+
+export type Group = Awaited<ReturnType<typeof fetchGroup>>;
+export type Member = Group["members"][number];
+export type Role = Member["role"];
+
+const LAST_GROUP = "braggr:lastGroup";
+export const lastGroup = {
+  get: () => localStorage.getItem(LAST_GROUP),
+  set: (id: string) => localStorage.setItem(LAST_GROUP, id),
+};
+
+/** Only same-site paths, so ?redirect= can't bounce users off-site. */
+export function safeRedirect(path: string | undefined) {
+  return path && path.startsWith("/") && !path.startsWith("//") ? path : "/";
+}

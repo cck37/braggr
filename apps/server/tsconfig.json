@@ -4,5 +4,5 @@
     "lib": ["ESNext"],
     "types": ["bun"]
   },
-  "include": ["src", "scripts", "prisma.config.ts"]
+  "include": ["src", "scripts", "test", "prisma.config.ts"]
 }

@@ -1,0 +1,70 @@
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { Settings, UserPlus } from "lucide-react";
+import { useEffect } from "react";
+import { gameName } from "@/components/game-picker";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import { UserAvatar } from "@/components/user-avatar";
+import { groupQuery, lastGroup } from "@/lib/queries";
+
+export function GroupPage({ groupId }: { groupId: string }) {
+  const { data: group } = useSuspenseQuery(groupQuery(groupId));
+  const canInvite = group.myRole !== "MEMBER";
+
+  useEffect(() => lastGroup.set(groupId), [groupId]);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-col gap-2">
+          <h1 className="text-3xl">{group.name}</h1>
+          <div className="flex flex-wrap gap-2">
+            {group.gameIds.map((id) => (
+              <Badge key={id} variant="outline">
+                {gameName(id)}
+              </Badge>
+            ))}
+          </div>
+        </div>
+        <Button variant="outline" size="sm" render={<Link to="/g/$groupId/settings" params={{ groupId }} />}>
+          <Settings /> Settings
+        </Button>
+      </div>
+
+      <Empty className="rounded border-2 border-dashed bg-card">
+        <EmptyHeader>
+          <EmptyTitle>No results yet</EmptyTitle>
+          <EmptyDescription>
+            Posting scores lands in the next update. For now, get everyone in the group.
+          </EmptyDescription>
+        </EmptyHeader>
+        {canInvite && (
+          <EmptyContent>
+            <Button render={<Link to="/g/$groupId/settings" params={{ groupId }} hash="invites" />}>
+              <UserPlus /> Invite people
+            </Button>
+          </EmptyContent>
+        )}
+      </Empty>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            Members <span className="text-muted-foreground">({group.members.length})</span>
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-wrap gap-4">
+          {group.members.map((m) => (
+            <div key={m.id} className="flex items-center gap-2">
+              <UserAvatar name={m.name} image={m.image} />
+              <span className="text-sm">{m.name}</span>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

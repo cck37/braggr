@@ -7,7 +7,9 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "bun run --filter '@braggr/server' --filter '@braggr/web' dev",
+    "dev": "bun run --parallel dev:server dev:web",
+    "dev:server": "bun run --cwd apps/server dev",
+    "dev:web": "bun run --cwd apps/web dev",
     "db:up": "docker compose up -d db",
     "db:down": "docker compose down",
     "db:generate": "bun run --filter '@braggr/server' db:generate",

@@ -14,7 +14,8 @@ RUN bun install --frozen-lockfile
 FROM install AS build
 COPY . .
 RUN bun run db:generate
-RUN bun test
+# Server tests need Postgres; they run in dev/CI, not in the image build.
+RUN bun test packages/shared
 RUN bun run build
 
 FROM base AS release

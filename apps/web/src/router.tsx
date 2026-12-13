@@ -1,0 +1,174 @@
+import type { QueryClient } from "@tanstack/react-query";
+import {
+  Link,
+  Outlet,
+  createRootRouteWithContext,
+  createRoute,
+  createRouter,
+  redirect,
+} from "@tanstack/react-router";
+import { AppShell, CenteredPage } from "@/components/app-shell";
+import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
+import { Toaster } from "@/components/ui/sonner";
+import { ApiError } from "@/lib/api";
+import { groupQuery, groupsQuery, lastGroup, sessionQuery } from "@/lib/queries";
+import { AuthPage } from "@/pages/auth";
+import { GroupPage } from "@/pages/group";
+import { GroupSettingsPage } from "@/pages/group-settings";
+import { JoinPage } from "@/pages/join";
+import { OnboardingPage } from "@/pages/onboarding";
+
+type Ctx = { queryClient: QueryClient };
+
+function NotFound() {
+  return (
+    <CenteredPage>
+      <div className="flex flex-col items-center gap-4 text-center">
+        <h1 className="text-3xl">Page not found</h1>
+        <Button render={<Link to="/" />}>Go home</Button>
+      </div>
+    </CenteredPage>
+  );
+}
+
+const rootRoute = createRootRouteWithContext<Ctx>()({
+  component: () => (
+    <>
+      <Outlet />
+      <Toaster position="top-center" />
+    </>
+  ),
+  notFoundComponent: NotFound,
+  pendingComponent: () => (
+    <div className="flex justify-center p-10">
+      <Spinner />
+    </div>
+  ),
+});
+
+const redirectSearch = (s: Record<string, unknown>): { redirect?: string } =>
+  typeof s.redirect === "string" ? { redirect: s.redirect } : {};
+
+// "/" decides where you belong: sign-in, onboarding, or your last group.
+const indexRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/",
+  beforeLoad: async ({ context: { queryClient } }) => {
+    const session = await queryClient.ensureQueryData(sessionQuery);
+    if (!session) throw redirect({ to: "/sign-in" });
+    const groups = await queryClient.fetchQuery(groupsQuery);
+    if (!groups.length) throw redirect({ to: "/onboarding" });
+    const target = groups.find((g) => g.id === lastGroup.get()) ?? groups[0]!;
+    throw redirect({ to: "/g/$groupId", params: { groupId: target.id } });
+  },
+});
+
+const signedOutOnly = async ({ context: { queryClient } }: { context: Ctx }) => {
+  if (await queryClient.ensureQueryData(sessionQuery)) throw redirect({ to: "/" });
+};
+
+const signInRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/sign-in",
+  validateSearch: redirectSearch,
+  beforeLoad: signedOutOnly,
+  component: function SignIn() {
+    return <AuthPage mode="sign-in" redirect={signInRoute.useSearch().redirect} />;
+  },
+});
+
+const signUpRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/sign-up",
+  validateSearch: redirectSearch,
+  beforeLoad: signedOutOnly,
+  component: function SignUp() {
+    return <AuthPage mode="sign-up" redirect={signUpRoute.useSearch().redirect} />;
+  },
+});
+
+// Works signed in or out; the page offers sign-up with a redirect back.
+const joinRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/join/$code",
+  component: function Join() {
+    return <JoinPage code={joinRoute.useParams().code} />;
+  },
+});
+
+// Everything below requires a session.
+const authedRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  id: "authed",
+  beforeLoad: async ({ context: { queryClient }, location }) => {
+    const session = await queryClient.ensureQueryData(sessionQuery);
+    if (!session) throw redirect({ to: "/sign-in", search: { redirect: location.href } });
+  },
+});
+
+const onboardingRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: "/onboarding",
+  loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(groupsQuery),
+  component: OnboardingPage,
+});
+
+const shellRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  id: "shell",
+  component: AppShell,
+});
+
+const loadGroup = async (queryClient: QueryClient, groupId: string) => {
+  try {
+    await Promise.all([queryClient.ensureQueryData(groupQuery(groupId)), queryClient.ensureQueryData(groupsQuery)]);
+  } catch (e) {
+    // Not a member (or group deleted): fall back to "/" which picks a valid group.
+    if (e instanceof ApiError && e.status === 404) throw redirect({ to: "/" });
+    throw e;
+  }
+};
+
+const groupRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: "/g/$groupId",
+  loader: ({ context: { queryClient }, params }) => loadGroup(queryClient, params.groupId),
+  component: function Group() {
+    return <GroupPage groupId={groupRoute.useParams().groupId} />;
+  },
+});
+
+const groupSettingsRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: "/g/$groupId/settings",
+  loader: ({ context: { queryClient }, params }) => loadGroup(queryClient, params.groupId),
+  component: function GroupSettings() {
+    return <GroupSettingsPage groupId={groupSettingsRoute.useParams().groupId} />;
+  },
+});
+
+const routeTree = rootRoute.addChildren([
+  indexRoute,
+  signInRoute,
+  signUpRoute,
+  joinRoute,
+  authedRoute.addChildren([onboardingRoute, shellRoute.addChildren([groupRoute, groupSettingsRoute])]),
+]);
+
+export function createAppRouter(queryClient: QueryClient) {
+  return createRouter({
+    routeTree,
+    context: { queryClient },
+    defaultPreload: "intent",
+    // React Query owns caching; always run loaders so they can consult it.
+    defaultPreloadStaleTime: 0,
+    scrollRestoration: true,
+  });
+}
+
+declare module "@tanstack/react-router" {
+  interface Register {
+    router: ReturnType<typeof createAppRouter>;
+  }
+}
