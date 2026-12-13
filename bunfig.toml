@@ -1,0 +1,3 @@
+[install]
+# Hoist workspace deps into the root node_modules so the Docker image can copy one folder.
+linker = "hoisted"

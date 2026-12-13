@@ -1,0 +1,213 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+  runtime  = "bun"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------- Better Auth (field names must match its expected schema) ----------
+
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  sessions      Session[]
+  accounts      Account[]
+  memberships   Membership[]
+  results       Result[]
+  reactions     Reaction[]
+  comments      Comment[]
+  groupsCreated Group[]   @relation("GroupCreator")
+  invites       Invite[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ---------- Braggr ----------
+
+enum Role {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+enum Scoring {
+  GUESSES // fewer is better, may fail (Wordle)
+  POINTS  // more is better
+  TIME    // seconds, fewer is better
+}
+
+enum ResultSource {
+  PASTE
+  MANUAL
+}
+
+model Group {
+  id          String   @id @default(cuid())
+  name        String
+  createdById String
+  createdBy   User     @relation("GroupCreator", fields: [createdById], references: [id])
+  createdAt   DateTime @default(now())
+
+  memberships Membership[]
+  invites     Invite[]
+  games       GroupGame[]
+  reactions   Reaction[]
+  comments    Comment[]
+}
+
+model Membership {
+  userId   String
+  groupId  String
+  role     Role     @default(MEMBER)
+  joinedAt DateTime @default(now())
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  group    Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@id([userId, groupId])
+  @@index([groupId])
+}
+
+model Invite {
+  code        String    @id
+  groupId     String
+  createdById String
+  expiresAt   DateTime?
+  maxUses     Int?
+  uses        Int       @default(0)
+  createdAt   DateTime  @default(now())
+  group       Group     @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  createdBy   User      @relation(fields: [createdById], references: [id], onDelete: Cascade)
+
+  @@index([groupId])
+}
+
+model Game {
+  id            String   @id // slug from @braggr/shared registry, e.g. "wordle"
+  name          String
+  scoring       Scoring
+  lowerIsBetter Boolean
+  url           String?
+
+  groups  GroupGame[]
+  results Result[]
+}
+
+model GroupGame {
+  groupId String
+  gameId  String
+  group   Group  @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  game    Game   @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@id([groupId, gameId])
+  @@index([gameId])
+}
+
+model Result {
+  id         String       @id @default(cuid())
+  userId     String
+  gameId     String
+  puzzleKey  String // puzzle number when the game has one, else YYYY-MM-DD
+  puzzleDate DateTime     @db.Date
+  score      Int?
+  maxScore   Int?
+  failed     Boolean      @default(false)
+  grid       String?
+  raw        String
+  source     ResultSource
+  createdAt  DateTime     @default(now())
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  game       Game         @relation(fields: [gameId], references: [id])
+
+  reactions Reaction[]
+  comments  Comment[]
+
+  @@unique([userId, gameId, puzzleKey])
+  @@index([gameId, puzzleKey])
+  @@index([userId, gameId, puzzleDate])
+}
+
+// Reactions and comments are scoped to the group they were made in, so they
+// never leak between groups that both see the same result.
+model Reaction {
+  resultId  String
+  groupId   String
+  userId    String
+  emoji     String
+  createdAt DateTime @default(now())
+  result    Result   @relation(fields: [resultId], references: [id], onDelete: Cascade)
+  group     Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([resultId, groupId, userId, emoji])
+  @@index([groupId])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  resultId  String
+  groupId   String
+  userId    String
+  body      String
+  createdAt DateTime @default(now())
+  result    Result   @relation(fields: [resultId], references: [id], onDelete: Cascade)
+  group     Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([resultId, groupId])
+}
