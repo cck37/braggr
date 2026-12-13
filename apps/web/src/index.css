@@ -2,124 +2,195 @@
 @import "@fontsource/archivo-black";
 @import "@fontsource-variable/space-grotesk";
 
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:is(.dark *));
 
-/*
- * Palette: neobrutalism.com theme preset r90Lw
- *   https://neobrutalism.com/themes?preset=r90Lw
- * Tokens the preset omits (destructive, secondary-hover, fonts) come from the
- * neobrutalism.com install docs.
- */
 :root {
-  --font-head: "Archivo Black", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
-
-  --background: #fff7e8;
-  --foreground: #1a1815;
-  --card: #ffffff;
-  --card-foreground: #1a1815;
-  --popover: #ffffff;
-  --popover-foreground: #1a1815;
-  --primary: #5f4fe6;
-  --primary-hover: #4938c2;
-  --primary-foreground: #ffffff;
-  --secondary: #1a1815;
-  --secondary-hover: #34302a;
-  --secondary-foreground: #fff7e8;
-  --muted: #f5eedd;
-  --muted-foreground: #6b6459;
-  --accent: #dcd6ff;
-  --accent-foreground: #1a1a2e;
-  --destructive: #e63946;
-  --destructive-foreground: #ffffff;
-  --border: #000000;
-  --input: #ffffff;
-  --ring: #5f4fe6;
-  --shadow-color: #000000;
-  --chart-1: #5f4fe6;
-  --chart-2: #c4a1ff;
-  --chart-3: #ff30cd;
-  --chart-4: #01ffcc;
-  --chart-5: #ffdc58;
-  --radius: 0.75rem;
-  --border-w: 1px;
+    --background: #fff7e8;
+    --foreground: #1a1815;
+    --card: #ffffff;
+    --card-foreground: #1a1815;
+    --popover: #ffffff;
+    --popover-foreground: #1a1815;
+    --secondary: #1a1815;
+    --secondary-foreground: #fff7e8;
+    --muted: #f5eedd;
+    --muted-foreground: #6b6459;
+    --border: #000000;
+    --input: #ffffff;
+    --shadow-color: #000000;
+    --primary: #5f4fe6;
+    --primary-hover: #4938c2;
+    --primary-foreground: #ffffff;
+    --accent: #dcd6ff;
+    --accent-foreground: #1a1a2e;
+    --ring: #5f4fe6;
+    --chart-1: #5f4fe6;
+    --chart-2: #c4a1ff;
+    --chart-3: #ff30cd;
+    --chart-4: #01ffcc;
+    --chart-5: #ffdc58;
+    --radius: 0.75rem;
+    --border-w: 1px;
+    --shadow-xs: 1px 1px 0 0 var(--shadow-color);
+    --shadow-sm: 2px 2px 0 0 var(--shadow-color);
+    --shadow: 3px 3px 0 0 var(--shadow-color);
+    --shadow-md: 4px 4px 0 0 var(--shadow-color);
+    --shadow-lg: 6px 6px 0 0 var(--shadow-color);
+    --shadow-xl: 10px 10px 0 1px var(--shadow-color);
+    --shadow-2xl: 16px 16px 0 1px var(--shadow-color);
 }
 
 .dark {
-  --background: #1a1815;
-  --foreground: #f5f0e6;
-  --card: #262320;
-  --card-foreground: #f5f0e6;
-  --popover: #262320;
-  --popover-foreground: #f5f0e6;
-  --primary: #7b6df5;
-  --primary-hover: #5f4fe6;
-  --primary-foreground: #ffffff;
-  --secondary: #f5f0e6;
-  --secondary-hover: #ddd6c8;
-  --secondary-foreground: #1a1815;
-  --muted: #38342b;
-  --muted-foreground: #a89f8f;
-  --accent: #2c2844;
-  --accent-foreground: #eceafd;
+    --background: #1a1815;
+    --foreground: #f5f0e6;
+    --card: #262320;
+    --card-foreground: #f5f0e6;
+    --popover: #262320;
+    --popover-foreground: #f5f0e6;
+    --secondary: #f5f0e6;
+    --secondary-foreground: #1a1815;
+    --muted: #38342b;
+    --muted-foreground: #a89f8f;
+    --border: #000000;
+    --input: #262320;
+    --shadow-color: #4a443c;
+    --primary: #7b6df5;
+    --primary-hover: #5f4fe6;
+    --primary-foreground: #ffffff;
+    --accent: #2c2844;
+    --accent-foreground: #eceafd;
+    --ring: #7b6df5;
+    --chart-1: #7b6df5;
+    --chart-2: #c4a1ff;
+    --chart-3: #ff7ce0;
+    --chart-4: #5eead4;
+    --chart-5: #ffdc58;
+    --radius: 0.75rem;
+    --border-w: 1px;
+    --shadow-xs: 1px 1px 0 0 var(--shadow-color);
+    --shadow-sm: 2px 2px 0 0 var(--shadow-color);
+    --shadow: 3px 3px 0 0 var(--shadow-color);
+    --shadow-md: 4px 4px 0 0 var(--shadow-color);
+    --shadow-lg: 6px 6px 0 0 var(--shadow-color);
+    --shadow-xl: 10px 10px 0 1px var(--shadow-color);
+    --shadow-2xl: 16px 16px 0 1px var(--shadow-color);
+}
+
+@theme inline {
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-shadow-color: var(--shadow-color);
+    --color-primary: var(--primary);
+    --color-primary-hover: var(--primary-hover);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-ring: var(--ring);
+    --color-chart-1: var(--chart-1);
+    --color-chart-2: var(--chart-2);
+    --color-chart-3: var(--chart-3);
+    --color-chart-4: var(--chart-4);
+    --color-chart-5: var(--chart-5);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+    --border-w: var(--border-w);
+    --shadow-xs: var(--shadow-xs);
+    --shadow-sm: var(--shadow-sm);
+    --shadow: var(--shadow);
+    --shadow-md: var(--shadow-md);
+    --shadow-lg: var(--shadow-lg);
+    --shadow-xl: var(--shadow-xl);
+    --shadow-2xl: var(--shadow-2xl);
+}
+
+/*
+ * ---------------------------------------------------------------------------
+ * Everything above this line is generated by:
+ *   bunx --bun shadcn@latest add https://neobrutalism.com/r/themes/<preset>.json
+ * To switch presets, delete from the line after the three @imports down to
+ * here and re-run the command with a new preset. Keep everything below.
+ * ---------------------------------------------------------------------------
+ */
+
+/* Tokens the components need that theme presets don't define. */
+:root {
+  --font-head: "Archivo Black", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --destructive: #e63946;
+  --destructive-foreground: #ffffff;
+  --secondary-hover: #34302a;
+}
+
+.dark {
   --destructive: #ef5763;
   --destructive-foreground: #ffffff;
-  --border: #000000;
-  --input: #262320;
-  --ring: #7b6df5;
-  --shadow-color: #4a443c;
-  --chart-1: #7b6df5;
-  --chart-2: #c4a1ff;
-  --chart-3: #ff7ce0;
-  --chart-4: #5eead4;
-  --chart-5: #ffdc58;
+  --secondary-hover: #ddd6c8;
 }
 
 @theme inline {
   --font-head: var(--font-head);
   --font-sans: var(--font-sans);
-
-  --radius: var(--radius);
-  --radius-sm: calc(var(--radius) * 0.5);
-  --radius-md: calc(var(--radius) * 0.75);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.5);
-
-  --shadow-xs: 1px 1px 0 0 var(--shadow-color);
-  --shadow-sm: 2px 2px 0 0 var(--shadow-color);
-  --shadow: 3px 3px 0 0 var(--shadow-color);
-  --shadow-md: 4px 4px 0 0 var(--shadow-color);
-  --shadow-lg: 6px 6px 0 0 var(--shadow-color);
-  --shadow-xl: 10px 10px 0 1px var(--shadow-color);
-  --shadow-2xl: 16px 16px 0 1px var(--shadow-color);
-
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-hover: var(--primary-hover);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-hover: var(--secondary-hover);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
+  --color-secondary-hover: var(--secondary-hover);
 }
+
+/*
+ * Theme bridge, copied from the neobrutalism.com theme builder. It points the
+ * components' hard-coded utilities (rounded, shadow-*, border-2) at the
+ * preset's variables, which is how --radius, --shadow-* and --border-w take
+ * effect. It's deliberately outside @layer so it wins over Tailwind's
+ * utilities, as on the site.
+ */
+.rounded { border-radius: var(--radius); }
+.shadow-xs { --tw-shadow: var(--shadow-xs); }
+.shadow-sm { --tw-shadow: var(--shadow-sm); }
+.shadow { --tw-shadow: var(--shadow); }
+.shadow-md { --tw-shadow: var(--shadow-md); }
+.shadow-lg { --tw-shadow: var(--shadow-lg); }
+.shadow-xl { --tw-shadow: var(--shadow-xl); }
+.shadow-2xl { --tw-shadow: var(--shadow-2xl); }
+.shadow-none { --tw-shadow: 0 0 #0000; }
+.hover\:shadow-xs:hover { --tw-shadow: var(--shadow-xs); }
+.hover\:shadow-sm:hover { --tw-shadow: var(--shadow-sm); }
+.hover\:shadow:hover { --tw-shadow: var(--shadow); }
+.hover\:shadow-md:hover { --tw-shadow: var(--shadow-md); }
+.hover\:shadow-lg:hover { --tw-shadow: var(--shadow-lg); }
+.hover\:shadow-xl:hover { --tw-shadow: var(--shadow-xl); }
+.hover\:shadow-2xl:hover { --tw-shadow: var(--shadow-2xl); }
+.hover\:shadow-none:hover { --tw-shadow: 0 0 #0000; }
+.active\:shadow-xs:active { --tw-shadow: var(--shadow-xs); }
+.active\:shadow-sm:active { --tw-shadow: var(--shadow-sm); }
+.active\:shadow:active { --tw-shadow: var(--shadow); }
+.active\:shadow-md:active { --tw-shadow: var(--shadow-md); }
+.active\:shadow-lg:active { --tw-shadow: var(--shadow-lg); }
+.active\:shadow-xl:active { --tw-shadow: var(--shadow-xl); }
+.active\:shadow-2xl:active { --tw-shadow: var(--shadow-2xl); }
+.active\:shadow-none:active { --tw-shadow: 0 0 #0000; }
+.border-2 { border-width: var(--border-w, 2px); }
+.border-t-2 { border-top-width: var(--border-w, 2px); }
+.border-b-2 { border-bottom-width: var(--border-w, 2px); }
+.border-l-2 { border-left-width: var(--border-w, 2px); }
+.border-r-2 { border-right-width: var(--border-w, 2px); }
+.border-s-2 { border-inline-start-width: var(--border-w, 2px); }
+.border-e-2 { border-inline-end-width: var(--border-w, 2px); }
+.border-x-2 { border-inline-width: var(--border-w, 2px); }
+.border-y-2 { border-block-width: var(--border-w, 2px); }
 
 @layer base {
   * {
