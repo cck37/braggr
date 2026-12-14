@@ -138,7 +138,7 @@ export function AppShell() {
 export function CenteredPage({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center gap-6 p-4">
-      <div className="bg-primary text-primary-foreground text-center text-lg max-w-md px-1">
+      <div className="bg-primary text-primary-foreground text-center text-lg max-w-md px-2 rounded-lg shadow">
         <Logo />
       </div>
       <div className="w-full max-w-md">{children}</div>
