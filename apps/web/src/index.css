@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "@fontsource/archivo-black";
 @import "@fontsource-variable/space-grotesk";
 
 @custom-variant dark (&:is(.dark *));
@@ -129,7 +128,9 @@
 
 /* Tokens the components need that theme presets don't define. */
 :root {
-  --font-head: "Archivo Black", ui-sans-serif, system-ui, sans-serif;
+  /* Headings use Space Grotesk too, like neobrutalism.com, told apart by weight.
+     It's a variable font (300 to 700), so every weight class gets real glyphs. */
+  --font-head: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
   --destructive: #e63946;
   --destructive-foreground: #ffffff;
@@ -264,8 +265,24 @@
   * {
     @apply border-border;
   }
+  html {
+    /* Never fake a weight the font doesn't have: faux bold thickens strokes
+       until the dot of an "i" merges with its stem. */
+    font-synthesis-weight: none;
+  }
   body {
     @apply bg-background text-foreground font-sans antialiased;
+  }
+  /* Heading text is bold unless a weight class (font-medium, …) says otherwise.
+     Card and dialog titles use font-medium, as on neobrutalism.com. */
+  .font-head,
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-weight: 700;
   }
   h1,
   h2,

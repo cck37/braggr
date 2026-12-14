@@ -7,7 +7,13 @@ import { GroupFeed } from "@/components/group-feed";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import { UserAvatar } from "@/components/user-avatar";
 import { groupQuery, lastGroup } from "@/lib/queries";
 
@@ -24,13 +30,18 @@ export function GroupPage({ groupId }: { groupId: string }) {
           <h1 className="text-3xl">{group.name}</h1>
           <div className="flex flex-wrap gap-2">
             {group.gameIds.map((id) => (
-              <Badge key={id} variant="outline">
+              <Badge key={id} variant="secondary">
                 {gameName(id)}
               </Badge>
             ))}
           </div>
         </div>
-        <Button nativeButton={false} variant="outline" size="sm" render={<Link to="/g/$groupId/settings" params={{ groupId }} />}>
+        <Button
+          nativeButton={false}
+          variant="outline"
+          size="sm"
+          render={<Link to="/g/$groupId/settings" params={{ groupId }} />}
+        >
           <Settings /> Settings
         </Button>
       </div>
@@ -40,12 +51,23 @@ export function GroupPage({ groupId }: { groupId: string }) {
           <EmptyHeader>
             <EmptyTitle>It's just you so far</EmptyTitle>
             <EmptyDescription>
-              {canInvite ? "Invite people to compare scores." : "Ask an admin for an invite link to share."}
+              {canInvite
+                ? "Invite people to compare scores."
+                : "Ask an admin for an invite link to share."}
             </EmptyDescription>
           </EmptyHeader>
           {canInvite && (
             <EmptyContent>
-              <Button nativeButton={false} render={<Link to="/g/$groupId/settings" params={{ groupId }} hash="invites" />}>
+              <Button
+                nativeButton={false}
+                render={
+                  <Link
+                    to="/g/$groupId/settings"
+                    params={{ groupId }}
+                    hash="invites"
+                  />
+                }
+              >
                 <UserPlus /> Invite people
               </Button>
             </EmptyContent>
@@ -58,7 +80,10 @@ export function GroupPage({ groupId }: { groupId: string }) {
       <Card>
         <CardHeader>
           <CardTitle>
-            Members <span className="text-muted-foreground">({group.members.length})</span>
+            Members{" "}
+            <span className="text-muted-foreground">
+              ({group.members.length})
+            </span>
           </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-4">

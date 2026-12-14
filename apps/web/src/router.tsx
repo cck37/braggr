@@ -58,15 +58,18 @@ const rootRoute = createRootRouteWithContext<Ctx>()({
 const redirectSearch = (s: Record<string, unknown>): { redirect?: string } =>
   typeof s.redirect === "string" ? { redirect: s.redirect } : {};
 
+/*
+ * Loaders read through the cache with each query's normal staleTime, never
+ * staleTime: "static". A static read ignores invalidation, so after sign-in
+ * the guards kept seeing the cached "signed out" session.
+ */
+
 // "/" decides where you belong: sign-in, onboarding, or your last group.
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
   beforeLoad: async ({ context: { queryClient } }) => {
-    const session = await queryClient.query({
-      ...sessionQuery,
-      staleTime: "static",
-    });
+    const session = await queryClient.query(sessionQuery);
     if (!session) throw redirect({ to: "/sign-in" });
     const groups = await queryClient.query(groupsQuery);
     if (!groups.length) throw redirect({ to: "/onboarding" });
@@ -80,8 +83,7 @@ const signedOutOnly = async ({
 }: {
   context: Ctx;
 }) => {
-  if (await queryClient.query({ ...sessionQuery, staleTime: "static" }))
-    throw redirect({ to: "/" });
+  if (await queryClient.query(sessionQuery)) throw redirect({ to: "/" });
 };
 
 const signInRoute = createRoute({
@@ -122,10 +124,7 @@ const authedRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: "authed",
   beforeLoad: async ({ context: { queryClient }, location }) => {
-    const session = await queryClient.query({
-      ...sessionQuery,
-      staleTime: "static",
-    });
+    const session = await queryClient.query(sessionQuery);
     if (!session)
       throw redirect({ to: "/sign-in", search: { redirect: location.href } });
   },
@@ -134,8 +133,7 @@ const authedRoute = createRoute({
 const onboardingRoute = createRoute({
   getParentRoute: () => authedRoute,
   path: "/onboarding",
-  loader: ({ context: { queryClient } }) =>
-    queryClient.query({ ...groupsQuery, staleTime: "static" }),
+  loader: ({ context: { queryClient } }) => queryClient.query(groupsQuery),
   component: OnboardingPage,
 });
 
@@ -148,8 +146,8 @@ const shellRoute = createRoute({
 const loadGroup = async (queryClient: QueryClient, groupId: string) => {
   try {
     await Promise.all([
-      queryClient.query({ ...groupQuery(groupId), staleTime: "static" }),
-      queryClient.query({ ...groupsQuery, staleTime: "static" }),
+      queryClient.query(groupQuery(groupId)),
+      queryClient.query(groupsQuery),
     ]);
   } catch (e) {
     // Not a member (or group deleted): fall back to "/" which picks a valid group.
