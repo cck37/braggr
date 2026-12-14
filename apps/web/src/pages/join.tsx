@@ -46,7 +46,7 @@ export function JoinPage({ code }: { code: string }) {
             </CardDescription>
           </CardHeader>
           <CardFooter>
-            <Button render={<Link to="/" />}>Go home</Button>
+            <Button nativeButton={false} render={<Link to="/" />}>Go home</Button>
           </CardFooter>
         </Card>
       </CenteredPage>
@@ -75,9 +75,9 @@ export function JoinPage({ code }: { code: string }) {
         </CardContent>
         <CardFooter className="mt-2 flex-col items-stretch gap-3">
           {inv.alreadyMember && inv.groupId ? (
-            <Button render={<Link to="/g/$groupId" params={{ groupId: inv.groupId }} />}>Open group</Button>
+            <Button nativeButton={false} render={<Link to="/g/$groupId" params={{ groupId: inv.groupId }} />}>Open group</Button>
           ) : unusable ? (
-            <Button render={<Link to="/" />}>Go home</Button>
+            <Button nativeButton={false} render={<Link to="/" />}>Go home</Button>
           ) : session ? (
             <Button onClick={() => accept.mutate()} disabled={accept.isPending}>
               {accept.isPending && <Spinner />}
@@ -85,8 +85,8 @@ export function JoinPage({ code }: { code: string }) {
             </Button>
           ) : (
             <>
-              <Button render={<Link to="/sign-up" search={{ redirect }} />}>Create account</Button>
-              <Button variant="outline" render={<Link to="/sign-in" search={{ redirect }} />}>
+              <Button nativeButton={false} render={<Link to="/sign-up" search={{ redirect }} />}>Create account</Button>
+              <Button nativeButton={false} variant="outline" render={<Link to="/sign-in" search={{ redirect }} />}>
                 I have an account
               </Button>
             </>

@@ -53,7 +53,7 @@ export function ResultCard({ result, className, children }: { result: ResultView
         </div>
       )}
       {result.details?.rounds && <div className="text-sm">{result.details.rounds}</div>}
-      {result.grid && <pre className="font-sans text-lg leading-tight whitespace-pre">{result.grid}</pre>}
+      {result.grid && <pre className="font-sans text-lg leading-tight whitespace-pre-wrap break-all">{result.grid}</pre>}
       {children}
     </div>
   );

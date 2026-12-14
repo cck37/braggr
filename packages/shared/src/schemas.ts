@@ -52,3 +52,13 @@ export const submitResultSchema = z.discriminatedUnion("source", [
 ]);
 
 export type SubmitResultInput = z.infer<typeof submitResultSchema>;
+
+/** The reactions on offer. Fixed for now; the server rejects anything else. */
+export const REACTIONS = ["🔥", "👏", "😂", "😬", "🤯", "💀"] as const;
+export type ReactionEmoji = (typeof REACTIONS)[number];
+
+export const reactionSchema = z.object({ emoji: z.enum(REACTIONS) });
+
+export const commentSchema = z.object({
+  body: z.string().trim().min(1, "Write something first").max(500, "Keep it under 500 characters"),
+});

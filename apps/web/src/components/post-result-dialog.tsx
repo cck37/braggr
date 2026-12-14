@@ -193,8 +193,8 @@ function ManualForm({ state, setState }: { state: ManualState; setState: (s: Man
 export function PostResultDialog({
   gameId = "wordle",
   trigger = (
-    <DialogTrigger render={<Button size="sm" />}>
-      <Plus /> Post score
+    <DialogTrigger render={<Button size="sm" aria-label="Post score" />}>
+      <Plus /> <span className="hidden sm:inline">Post score</span>
     </DialogTrigger>
   ),
 }: {

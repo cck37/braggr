@@ -389,7 +389,7 @@ export function GroupSettingsPage({ groupId }: { groupId: string }) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center gap-3">
-        <Button variant="ghost" size="icon-sm" aria-label="Back to group" render={<Link to="/g/$groupId" params={{ groupId }} />}>
+        <Button nativeButton={false} variant="ghost" size="icon-sm" aria-label="Back to group" render={<Link to="/g/$groupId" params={{ groupId }} />}>
           <ArrowLeft />
         </Button>
         <h1 className="text-3xl">Settings</h1>

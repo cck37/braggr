@@ -62,3 +62,19 @@ export const feedQuery = (groupId: string, date: string) =>
 export type Feed = Awaited<ReturnType<typeof fetchFeed>>;
 export type FeedGame = Feed["games"][number];
 export type FeedResult = FeedGame["results"][number];
+
+const fetchMyStats = (date: string) => unwrap(api.stats.me.$get({ query: { date } }));
+const fetchMemberStats = (groupId: string, userId: string, date: string) =>
+  unwrap(api.stats.groups[":groupId"].members[":userId"].$get({ param: { groupId, userId }, query: { date } }));
+
+/** Under ["results"], so posting or deleting a score refreshes stats too. */
+export const myStatsQuery = (date: string) =>
+  queryOptions({ queryKey: ["results", "stats", "me", date], queryFn: () => fetchMyStats(date) });
+
+export const memberStatsQuery = (groupId: string, userId: string, date: string) =>
+  queryOptions({
+    queryKey: ["results", "stats", groupId, userId, date],
+    queryFn: () => fetchMemberStats(groupId, userId, date),
+  });
+
+export type GameStatsView = Awaited<ReturnType<typeof fetchMyStats>>["games"][number];

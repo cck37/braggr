@@ -1,5 +1,7 @@
+import { REACTIONS, type ReactionEmoji } from "@braggr/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, EyeOff, Trash2 } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { ChevronLeft, ChevronRight, Crown, EyeOff, MessageSquare, Send, SmilePlus, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { PostResultDialog } from "@/components/post-result-dialog";
@@ -7,11 +9,23 @@ import { puzzleLabel, ResultCard } from "@/components/result-card";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { UserAvatar } from "@/components/user-avatar";
 import { api, errorMessage, unwrap } from "@/lib/api";
 import { dayLabel, shiftDate, todayLocal } from "@/lib/dates";
 import { type FeedGame, type FeedResult, feedQuery } from "@/lib/queries";
+import { cn } from "@/lib/utils";
+
+/** Refetches the feed (and stats) after any change. */
+function useFeedMutation<T>(fn: (input: T) => Promise<unknown>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: fn,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["results"] }),
+    onError: (e) => toast.error(errorMessage(e)),
+  });
+}
 
 function DayPicker({ date, setDate }: { date: string; setDate: (d: string) => void }) {
   const today = todayLocal();
@@ -34,56 +48,205 @@ function DayPicker({ date, setDate }: { date: string; setDate: (d: string) => vo
   );
 }
 
-/** Someone else's score for a puzzle the viewer hasn't posted yet. */
-function HiddenResult({ result }: { result: FeedResult }) {
+function Place({ place }: { place: number | null }) {
+  if (place === null) return null;
+  if (place === 1)
+    return (
+      <span className="flex size-7 items-center justify-center rounded-full border-2 bg-chart-5 text-black" title="1st place">
+        <Crown className="size-4" />
+      </span>
+    );
   return (
-    <div className="flex flex-col items-start gap-2 rounded border-2 border-dashed bg-card p-3">
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        <EyeOff className="size-4" />
-        {puzzleLabel(result.gameId, result.puzzleKey)} is hidden until you post yours
-      </div>
+    <span className="flex size-7 items-center justify-center rounded-full border-2 bg-card font-head text-sm" title={`Place ${place}`}>
+      {place}
+    </span>
+  );
+}
+
+/**
+ * A puzzle the viewer hasn't posted yet: one line saying who has played it,
+ * with no scores, places or comments.
+ */
+function HiddenPuzzle({ gameId, puzzleKey, results }: { gameId: string; puzzleKey: string; results: FeedResult[] }) {
+  const comments = results.reduce((n, r) => n + r.commentCount, 0);
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded border-2 border-dashed bg-card px-3 py-2">
+      <EyeOff className="size-4 shrink-0 text-muted-foreground" />
+      <span className="font-head">{puzzleLabel(gameId, puzzleKey)}</span>
+      <span className="flex items-center -space-x-1.5">
+        {results.map((r) => (
+          <UserAvatar key={r.id} name={r.user.name} image={r.user.image} className="size-6 border-2" />
+        ))}
+      </span>
+      <span className="min-w-0 text-sm text-muted-foreground">
+        {results.map((r) => r.user.name).join(", ")} played
+        {comments > 0 && ` · ${comments} ${comments === 1 ? "comment" : "comments"}`}
+      </span>
       <PostResultDialog
-        gameId={result.gameId}
-        trigger={<DialogTrigger render={<Button variant="outline" size="xs" />}>Post yours to reveal</DialogTrigger>}
+        gameId={gameId}
+        trigger={
+          <DialogTrigger render={<Button variant="outline" size="xs" className="ms-auto" />}>Post yours to reveal</DialogTrigger>
+        }
       />
     </div>
   );
 }
 
-function FeedItem({ result }: { result: FeedResult }) {
-  const queryClient = useQueryClient();
-  const remove = useMutation({
-    mutationFn: () => unwrap(api.results[":id"].$delete({ param: { id: result.id } })),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["results"] }),
-    onError: (e) => toast.error(errorMessage(e)),
-  });
+function Reactions({ groupId, result }: { groupId: string; result: FeedResult }) {
+  const toggle = useFeedMutation((emoji: ReactionEmoji) =>
+    unwrap(
+      api.groups[":groupId"].results[":resultId"].reactions.$post({
+        param: { groupId, resultId: result.id },
+        json: { emoji },
+      }),
+    ),
+  );
+  const [picking, setPicking] = useState(false);
+  const byEmoji = new Map(result.reactions.map((r) => [r.emoji, r]));
+  const shown = REACTIONS.filter((e) => picking || byEmoji.has(e));
+  return (
+    <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Reactions">
+      {shown.map((emoji) => {
+        const r = byEmoji.get(emoji);
+        return (
+          <button
+            key={emoji}
+            type="button"
+            aria-pressed={!!r?.mine}
+            aria-label={`${emoji} ${r?.count ?? 0}`}
+            disabled={toggle.isPending}
+            onClick={() => toggle.mutate(emoji, { onSuccess: () => setPicking(false) })}
+            className={cn(
+              "flex h-7 cursor-pointer items-center gap-1 rounded-full border-2 px-2 text-sm disabled:cursor-wait",
+              r?.mine ? "bg-accent text-accent-foreground" : "bg-card",
+            )}
+          >
+            <span>{emoji}</span>
+            {r && <span className="tabular-nums">{r.count}</span>}
+          </button>
+        );
+      })}
+      <Button
+        variant="ghost"
+        size="icon-xs"
+        aria-label={picking ? "Close reactions" : "Add reaction"}
+        aria-expanded={picking}
+        onClick={() => setPicking(!picking)}
+      >
+        {picking ? <X /> : <SmilePlus />}
+      </Button>
+    </div>
+  );
+}
+
+function Comments({ groupId, result }: { groupId: string; result: FeedResult }) {
+  const [open, setOpen] = useState(false);
+  const [body, setBody] = useState("");
+  const add = useFeedMutation((text: string) =>
+    unwrap(
+      api.groups[":groupId"].results[":resultId"].comments.$post({
+        param: { groupId, resultId: result.id },
+        json: { body: text },
+      }),
+    ),
+  );
+  const remove = useFeedMutation((commentId: string) =>
+    unwrap(api.groups[":groupId"].comments[":commentId"].$delete({ param: { groupId, commentId } })),
+  );
+
+  const count = result.comments.length;
+  if (!open) {
+    return (
+      <Button variant="ghost" size="xs" className="self-start" onClick={() => setOpen(true)}>
+        <MessageSquare /> {count ? `${count} ${count === 1 ? "comment" : "comments"}` : "Comment"}
+      </Button>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-2 rounded border-2 bg-muted/50 p-2">
+      {result.comments.map((c) => (
+        <div key={c.id} className="group flex items-start gap-2 text-sm">
+          <UserAvatar name={c.user.name} image={c.user.image} className="size-6" />
+          <p className="min-w-0 flex-1 break-words">
+            <span className="font-head">{c.mine ? "You" : c.user.name}</span> {c.body}
+          </p>
+          {c.canDelete && (
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label="Delete comment"
+              disabled={remove.isPending}
+              onClick={() => remove.mutate(c.id)}
+            >
+              <X />
+            </Button>
+          )}
+        </div>
+      ))}
+      <form
+        className="flex gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (body.trim()) add.mutate(body, { onSuccess: () => setBody("") });
+        }}
+      >
+        <Input
+          value={body}
+          onChange={(e) => setBody(e.target.value)}
+          placeholder="Say something nice (or not)"
+          maxLength={500}
+          aria-label="Comment"
+          autoFocus
+        />
+        <Button type="submit" size="icon" aria-label="Send" disabled={!body.trim() || add.isPending}>
+          <Send />
+        </Button>
+      </form>
+    </div>
+  );
+}
+
+function FeedItem({ groupId, result }: { groupId: string; result: FeedResult }) {
+  const remove = useFeedMutation(() => unwrap(api.results[":id"].$delete({ param: { id: result.id } })));
 
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-2">
-        <UserAvatar name={result.user.name} image={result.user.image} />
-        <span className="font-head">{result.mine ? "You" : result.user.name}</span>
+        <Place place={result.place} />
+        <Link
+          to="/g/$groupId/u/$userId"
+          params={{ groupId, userId: result.user.id }}
+          className="flex items-center gap-2 hover:underline"
+        >
+          <UserAvatar name={result.user.name} image={result.user.image} />
+          <span className="font-head">{result.mine ? "You" : result.user.name}</span>
+        </Link>
         {result.mine && (
           <Button
             variant="ghost"
             size="xs"
             className="ms-auto"
             disabled={remove.isPending}
-            onClick={() => remove.mutate()}
+            onClick={() => remove.mutate(undefined)}
             title="Delete this score to fix it and post again"
           >
             <Trash2 /> Delete
           </Button>
         )}
       </div>
-      {result.hidden ? <HiddenResult result={result} /> : <ResultCard result={result} />}
+      <ResultCard result={result} />
+      <Reactions groupId={groupId} result={result} />
+      <Comments groupId={groupId} result={result} />
     </div>
   );
 }
 
-function GameSection({ game }: { game: FeedGame }) {
+function GameSection({ groupId, game }: { groupId: string; game: FeedGame }) {
   const posted = game.results.length;
   const iPosted = game.results.some((r) => r.mine);
+  // The server sends one ranked block per puzzle; label them when there's more than one.
+  const puzzles = [...new Set(game.results.map((r) => r.puzzleKey))];
   return (
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -94,7 +257,7 @@ function GameSection({ game }: { game: FeedGame }) {
         {!iPosted && (
           <span className="ms-auto flex items-center gap-2">
             {game.url && (
-              <Button variant="link" size="xs" render={<a href={game.url} target="_blank" rel="noreferrer" />}>
+              <Button nativeButton={false} variant="link" size="xs" render={<a href={game.url} target="_blank" rel="noreferrer" />}>
                 Play
               </Button>
             )}
@@ -106,17 +269,31 @@ function GameSection({ game }: { game: FeedGame }) {
         )}
       </CardHeader>
       {posted > 0 && (
-        <CardContent className="grid gap-4 sm:grid-cols-2">
-          {game.results.map((r) => (
-            <FeedItem key={r.id} result={r} />
-          ))}
+        <CardContent className="flex flex-col gap-3">
+          {puzzles.map((key) => {
+            const results = game.results.filter((r) => r.puzzleKey === key);
+            // A puzzle is hidden as a whole: either you've played it or you haven't.
+            if (results.every((r) => r.hidden)) {
+              return <HiddenPuzzle key={key} gameId={game.id} puzzleKey={key} results={results} />;
+            }
+            return (
+              <div key={key} className="flex flex-col gap-3">
+                {puzzles.length > 1 && <h3 className="font-head text-muted-foreground">{puzzleLabel(game.id, key)}</h3>}
+                <div className="grid gap-5 sm:grid-cols-2">
+                  {results.map((r) => (
+                    <FeedItem key={r.id} groupId={groupId} result={r} />
+                  ))}
+                </div>
+              </div>
+            );
+          })}
         </CardContent>
       )}
     </Card>
   );
 }
 
-/** A group's scores for one day, by game, with other people's spoilers hidden. */
+/** A group's scores for one day: a leaderboard per game, with other people's spoilers hidden. */
 export function GroupFeed({ groupId }: { groupId: string }) {
   const [date, setDate] = useState(todayLocal);
   const { data, isPending, isError, error } = useQuery(feedQuery(groupId, date));
@@ -139,7 +316,7 @@ export function GroupFeed({ groupId }: { groupId: string }) {
         // Games with scores first, then the rest; registry order within each.
         [...data.games]
           .sort((a, b) => Number(b.results.length > 0) - Number(a.results.length > 0))
-          .map((g) => <GameSection key={g.id} game={g} />)
+          .map((g) => <GameSection key={g.id} groupId={groupId} game={g} />)
       )}
     </section>
   );

@@ -7,6 +7,8 @@ import { gamesRoute } from "./routes/games.ts";
 import { groups } from "./routes/groups.ts";
 import { invites } from "./routes/invites.ts";
 import { results } from "./routes/results.ts";
+import { social } from "./routes/social.ts";
+import { statsRoute } from "./routes/stats.ts";
 
 const api = new Hono()
   .get("/health", (c) => c.json({ ok: true }))
@@ -14,8 +16,10 @@ const api = new Hono()
   .route("/games", gamesRoute)
   .route("/groups", groups)
   .route("/groups", feed)
+  .route("/groups", social)
   .route("/invites", invites)
-  .route("/results", results);
+  .route("/results", results)
+  .route("/stats", statsRoute);
 
 export const app = new Hono();
 if (process.env.NODE_ENV !== "test") app.use(logger());

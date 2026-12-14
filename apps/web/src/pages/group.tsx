@@ -30,7 +30,7 @@ export function GroupPage({ groupId }: { groupId: string }) {
             ))}
           </div>
         </div>
-        <Button variant="outline" size="sm" render={<Link to="/g/$groupId/settings" params={{ groupId }} />}>
+        <Button nativeButton={false} variant="outline" size="sm" render={<Link to="/g/$groupId/settings" params={{ groupId }} />}>
           <Settings /> Settings
         </Button>
       </div>
@@ -45,7 +45,7 @@ export function GroupPage({ groupId }: { groupId: string }) {
           </EmptyHeader>
           {canInvite && (
             <EmptyContent>
-              <Button render={<Link to="/g/$groupId/settings" params={{ groupId }} hash="invites" />}>
+              <Button nativeButton={false} render={<Link to="/g/$groupId/settings" params={{ groupId }} hash="invites" />}>
                 <UserPlus /> Invite people
               </Button>
             </EmptyContent>
@@ -63,10 +63,15 @@ export function GroupPage({ groupId }: { groupId: string }) {
         </CardHeader>
         <CardContent className="flex flex-wrap gap-4">
           {group.members.map((m) => (
-            <div key={m.id} className="flex items-center gap-2">
+            <Link
+              key={m.id}
+              to="/g/$groupId/u/$userId"
+              params={{ groupId, userId: m.id }}
+              className="flex items-center gap-2 hover:underline"
+            >
               <UserAvatar name={m.name} image={m.image} />
               <span className="text-sm">{m.name}</span>
-            </div>
+            </Link>
           ))}
         </CardContent>
       </Card>

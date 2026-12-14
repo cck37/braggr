@@ -18,6 +18,7 @@ import { GroupPage } from "@/pages/group";
 import { GroupSettingsPage } from "@/pages/group-settings";
 import { JoinPage } from "@/pages/join";
 import { OnboardingPage } from "@/pages/onboarding";
+import { MemberStatsPage, MyStatsPage } from "@/pages/stats";
 
 type Ctx = { queryClient: QueryClient };
 
@@ -26,7 +27,7 @@ function NotFound() {
     <CenteredPage>
       <div className="flex flex-col items-center gap-4 text-center">
         <h1 className="text-3xl">Page not found</h1>
-        <Button render={<Link to="/" />}>Go home</Button>
+        <Button nativeButton={false} render={<Link to="/" />}>Go home</Button>
       </div>
     </CenteredPage>
   );
@@ -148,12 +149,28 @@ const groupSettingsRoute = createRoute({
   },
 });
 
+const myStatsRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: "/me",
+  component: MyStatsPage,
+});
+
+const memberStatsRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: "/g/$groupId/u/$userId",
+  loader: ({ context: { queryClient }, params }) => loadGroup(queryClient, params.groupId),
+  component: function MemberStats() {
+    const { groupId, userId } = memberStatsRoute.useParams();
+    return <MemberStatsPage groupId={groupId} userId={userId} />;
+  },
+});
+
 const routeTree = rootRoute.addChildren([
   indexRoute,
   signInRoute,
   signUpRoute,
   joinRoute,
-  authedRoute.addChildren([onboardingRoute, shellRoute.addChildren([groupRoute, groupSettingsRoute])]),
+  authedRoute.addChildren([onboardingRoute, shellRoute.addChildren([groupRoute, groupSettingsRoute, memberStatsRoute, myStatsRoute])]),
 ]);
 
 export function createAppRouter(queryClient: QueryClient) {

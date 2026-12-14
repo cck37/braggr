@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, Outlet, useNavigate, useParams } from "@tanstack/react-router";
-import { ChevronDown, LogOut, Plus } from "lucide-react";
+import { BarChart3, ChevronDown, LogOut, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -80,6 +80,9 @@ function UserMenu() {
             <div className="text-xs font-normal text-muted-foreground">{session.user.email}</div>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={() => navigate({ to: "/me" })}>
+            <BarChart3 /> Your stats
+          </DropdownMenuItem>
           <DropdownMenuItem onClick={signOut}>
             <LogOut /> Sign out
           </DropdownMenuItem>
