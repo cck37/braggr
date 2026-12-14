@@ -168,6 +168,7 @@ model Result {
   maxScore   Int?
   failed     Boolean      @default(false)
   grid       String?
+  details    Json? // game-specific extras: grade, title, difficulty
   raw        String
   source     ResultSource
   createdAt  DateTime     @default(now())

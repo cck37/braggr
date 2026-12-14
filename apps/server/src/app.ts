@@ -5,13 +5,15 @@ import { auth } from "./lib/auth.ts";
 import { gamesRoute } from "./routes/games.ts";
 import { groups } from "./routes/groups.ts";
 import { invites } from "./routes/invites.ts";
+import { results } from "./routes/results.ts";
 
 const api = new Hono()
   .get("/health", (c) => c.json({ ok: true }))
   .on(["GET", "POST"], "/auth/*", (c) => auth.handler(c.req.raw))
   .route("/games", gamesRoute)
   .route("/groups", groups)
-  .route("/invites", invites);
+  .route("/invites", invites)
+  .route("/results", results);
 
 export const app = new Hono();
 if (process.env.NODE_ENV !== "test") app.use(logger());

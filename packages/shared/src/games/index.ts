@@ -1,23 +1,56 @@
+import { bandle } from "./bandle.ts";
+import { connections } from "./connections.ts";
+import { krillion } from "./krillion.ts";
+import { mini } from "./mini.ts";
+import { perceptle } from "./perceptle.ts";
+import { pips } from "./pips.ts";
+import { strands } from "./strands.ts";
 import type { GameDef, ParsedResult } from "./types.ts";
+import { plural, secondsToClock } from "./util.ts";
 import { wordle } from "./wordle.ts";
 
-// Games without a parser yet accept manual entry only. Scoring for the
-// non-NYT games is provisional until we confirm it against real share texts.
+/*
+ * The game registry. Each game lives in its own file in this folder, with a
+ * parse<Game>() function and a comment showing the share text it expects.
+ * To add a game: create <game>.ts, add it here, add fixtures under
+ * test/fixtures/<game>/ and a test/<game>.test.ts, then `bun run db:seed`.
+ *
+ * Games without a parser yet accept manual entry only.
+ */
 export const games: GameDef[] = [
   wordle,
-  { id: "connections", name: "Connections", scoring: "GUESSES", lowerIsBetter: true, url: "https://www.nytimes.com/games/connections" },
-  { id: "strands", name: "Strands", scoring: "GUESSES", lowerIsBetter: true, url: "https://www.nytimes.com/games/strands" },
-  { id: "mini", name: "The Mini", scoring: "TIME", lowerIsBetter: true, url: "https://www.nytimes.com/crosswords/game/mini" },
-  { id: "krillion", name: "Krillion", scoring: "POINTS", lowerIsBetter: false },
-  { id: "perceptle", name: "Perceptle", scoring: "GUESSES", lowerIsBetter: true },
-  { id: "betweenle", name: "Betweenle", scoring: "GUESSES", lowerIsBetter: true },
-  { id: "bandle", name: "Bandle", scoring: "GUESSES", lowerIsBetter: true },
-  { id: "clues-by-sam", name: "Clues By Sam", scoring: "TIME", lowerIsBetter: true },
+  connections,
+  strands,
+  mini,
+  pips,
+  bandle,
+  krillion,
+  perceptle,
+  {
+    // TODO: parser once we have a real share text.
+    id: "betweenle",
+    name: "Betweenle",
+    scoring: "GUESSES",
+    lowerIsBetter: true,
+    canFail: true,
+    unit: "guesses",
+    format: (r) => (r.failed ? "Failed" : plural(r.score ?? 0, "guess")),
+  },
+  {
+    // TODO: parser once we have a real share text.
+    id: "clues-by-sam",
+    name: "Clues By Sam",
+    scoring: "TIME",
+    lowerIsBetter: true,
+    canFail: false,
+    unit: "seconds",
+    format: (r) => secondsToClock(r.score ?? 0),
+  },
 ];
 
 export const gamesById = new Map(games.map((g) => [g.id, g]));
 
-/** Try every parser; returns the first match. */
+/** Tries every game's parser; returns the first match. */
 export function parseShareText(text: string): ParsedResult | null {
   for (const g of games) {
     const r = g.parse?.(text);
@@ -26,4 +59,9 @@ export function parseShareText(text: string): ParsedResult | null {
   return null;
 }
 
-export type { GameDef, ParsedResult, Scoring } from "./types.ts";
+export function formatScore(r: Pick<ParsedResult, "gameId" | "score" | "maxScore" | "failed">): string {
+  return gamesById.get(r.gameId)?.format(r) ?? String(r.score ?? "");
+}
+
+export type { Details, GameDef, ParsedResult, Scoring } from "./types.ts";
+export { clockToSeconds, secondsToClock } from "./util.ts";

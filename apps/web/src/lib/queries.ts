@@ -47,3 +47,13 @@ export const lastGroup = {
 export function safeRedirect(path: string | undefined) {
   return path && path.startsWith("/") && !path.startsWith("//") ? path : "/";
 }
+
+const fetchMyResults = (date: string) => unwrap(api.results.mine.$get({ query: { date } }));
+
+export const myResultsQuery = (date: string) =>
+  queryOptions({
+    queryKey: ["results", "mine", date],
+    queryFn: () => fetchMyResults(date),
+  });
+
+export type MyResult = Awaited<ReturnType<typeof fetchMyResults>>[number];

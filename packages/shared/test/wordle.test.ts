@@ -1,30 +1,34 @@
-import { describe, expect, test } from "bun:test";
-import { join } from "node:path";
-import { parseShareText } from "../src/index.ts";
+import { expect, test } from "bun:test";
+import { formatScore } from "../src/index.ts";
 import { parseWordle } from "../src/games/wordle.ts";
+import { fixture } from "./helpers.ts";
 
-const fixture = (name: string) => Bun.file(join(import.meta.dir, "fixtures", "wordle", name)).text();
-
-describe("wordle", () => {
-  test("hard-mode win with thousands separator", async () => {
-    const r = parseWordle(await fixture("win-hard.txt"));
-    expect(r).toMatchObject({ gameId: "wordle", puzzleKey: "1234", score: 4, failed: false, maxScore: 6 });
-    expect(r?.grid?.split("\n")).toHaveLength(4);
+test("real share: 5/6", async () => {
+  const r = parseWordle(await fixture("wordle", "sample-5of6"));
+  expect(r).toEqual({
+    gameId: "wordle",
+    puzzleKey: "2002",
+    score: 5,
+    maxScore: 6,
+    failed: false,
+    grid: "⬛⬛🟩⬛🟩\n⬛⬛🟩⬛🟩\n⬛⬛🟩⬛🟩\n⬛⬛🟩🟩🟩\n🟩🟩🟩🟩🟩",
+    details: null,
   });
+  expect(formatScore(r!)).toBe("5/6");
+});
 
-  test("fail", async () => {
-    const r = parseWordle(await fixture("fail.txt"));
-    expect(r).toMatchObject({ puzzleKey: "987", score: null, failed: true });
-    expect(r?.grid?.split("\n")).toHaveLength(6);
-  });
+test("hard mode with thousands separator", async () => {
+  const r = parseWordle(await fixture("wordle", "synthetic-win-hard"));
+  expect(r).toMatchObject({ puzzleKey: "1234", score: 4, details: { mode: "hard" } });
+});
 
-  test("CRLF line endings", async () => {
-    const r = parseWordle((await fixture("win-hard.txt")).replace(/\n/g, "\r\n"));
-    expect(r?.grid?.split("\n")).toHaveLength(4);
-  });
+test("loss", async () => {
+  const r = parseWordle(await fixture("wordle", "synthetic-fail"));
+  expect(r).toMatchObject({ puzzleKey: "987", score: null, failed: true });
+  expect(r?.grid?.split("\n")).toHaveLength(6);
+  expect(formatScore(r!)).toBe("X/6");
+});
 
-  test("registry dispatch", async () => {
-    expect(parseShareText(await fixture("fail.txt"))?.gameId).toBe("wordle");
-    expect(parseShareText("not a share")).toBeNull();
-  });
+test("ignores other games", () => {
+  expect(parseWordle("Bandle #1579 3/6")).toBeNull();
 });

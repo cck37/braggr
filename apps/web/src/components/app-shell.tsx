@@ -10,6 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { PostResultDialog } from "@/components/post-result-dialog";
 import { UserAvatar } from "@/components/user-avatar";
 import { authClient } from "@/lib/auth-client";
 import { groupsQuery, sessionQuery } from "@/lib/queries";
@@ -89,7 +90,8 @@ export function AppShell() {
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3">
           <Logo />
           <GroupSwitcher />
-          <div className="ms-auto">
+          <div className="ms-auto flex items-center gap-3">
+            <PostResultDialog />
             <UserMenu />
           </div>
         </div>

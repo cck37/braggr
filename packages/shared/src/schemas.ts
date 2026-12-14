@@ -30,3 +30,25 @@ export type CreateGroupInput = z.infer<typeof createGroupSchema>;
 export type UpdateGroupInput = z.infer<typeof updateGroupSchema>;
 export type CreateInviteInput = z.input<typeof createInviteSchema>;
 export type RoleName = z.infer<typeof setRoleSchema>["role"];
+
+/** The player's local calendar date, so "today" follows their timezone. */
+export const localDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Expected YYYY-MM-DD");
+
+export const submitResultSchema = z.discriminatedUnion("source", [
+  z.object({
+    source: z.literal("PASTE"),
+    text: z.string().trim().min(1, "Paste your result").max(2000, "That's too long for a share text"),
+    localDate,
+  }),
+  z.object({
+    source: z.literal("MANUAL"),
+    gameId,
+    puzzle: z.string().max(20),
+    variant: z.string().max(20).optional(),
+    score: z.number().int().nullable(),
+    failed: z.boolean(),
+    localDate,
+  }),
+]);
+
+export type SubmitResultInput = z.infer<typeof submitResultSchema>;

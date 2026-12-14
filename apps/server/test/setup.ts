@@ -29,7 +29,7 @@ if (migrate.exitCode !== 0) {
 }
 
 const test = new SQL(testUrl);
-await test.unsafe(`truncate "user", "Group", "Invite", "Game" restart identity cascade`);
+await test.unsafe(`truncate "user", "Group", "Invite", "Game", "Result" restart identity cascade`);
 await test.close();
 
 const { db } = await import("../src/lib/db.ts");
