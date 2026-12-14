@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -36,13 +37,16 @@ function GroupSwitcher() {
         <ChevronDown />
       </DropdownMenuTrigger>
       <DropdownMenuContent className="min-w-56">
-        <DropdownMenuLabel>Your groups</DropdownMenuLabel>
-        {groups.map((g) => (
-          <DropdownMenuItem key={g.id} onClick={() => navigate({ to: "/g/$groupId", params: { groupId: g.id } })}>
-            <span className="truncate">{g.name}</span>
-            <span className="ms-auto text-xs text-muted-foreground">{g.memberCount}</span>
-          </DropdownMenuItem>
-        ))}
+        {/* Base UI requires labels to sit inside a group. */}
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>Your groups</DropdownMenuLabel>
+          {groups.map((g) => (
+            <DropdownMenuItem key={g.id} onClick={() => navigate({ to: "/g/$groupId", params: { groupId: g.id } })}>
+              <span className="truncate">{g.name}</span>
+              <span className="ms-auto text-xs text-muted-foreground">{g.memberCount}</span>
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => navigate({ to: "/onboarding" })}>
           <Plus /> New group or join
@@ -70,14 +74,16 @@ function UserMenu() {
         <UserAvatar name={session.user.name} image={session.user.image} />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-52">
-        <DropdownMenuLabel>
-          <div className="font-head">{session.user.name}</div>
-          <div className="text-xs font-normal text-muted-foreground">{session.user.email}</div>
-        </DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={signOut}>
-          <LogOut /> Sign out
-        </DropdownMenuItem>
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>
+            <div className="font-head">{session.user.name}</div>
+            <div className="text-xs font-normal text-muted-foreground">{session.user.email}</div>
+          </DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={signOut}>
+            <LogOut /> Sign out
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   );

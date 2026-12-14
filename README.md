@@ -20,7 +20,8 @@ bun run db:seed                            # upserts the Game table
 
 ## Daily development
 ```sh
-bun run dev      # API on :3000 (hot reload) + web on :5173 (proxies /api)
+bun run dev      # API on :3000 (hot reload) + web on :5173 (proxies /api); Ctrl+C stops both
+                 # other ports: set PORT (API) and WEB_PORT (web) in the environment first
 bun run test     # all tests (server tests need `bun run db:up`; they use a separate braggr_test DB)
 bun run typecheck
 ```

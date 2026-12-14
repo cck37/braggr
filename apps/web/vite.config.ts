@@ -9,8 +9,8 @@ export default defineConfig({
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
   server: {
-    port: 5173,
-    // In dev the API runs separately on :3000; same-origin in production.
-    proxy: { "/api": "http://localhost:3000" },
+    port: Number(process.env.WEB_PORT ?? 5173),
+    // In dev the API runs separately (PORT, default 3000); same-origin in production.
+    proxy: { "/api": `http://localhost:${process.env.PORT ?? 3000}` },
   },
 });
