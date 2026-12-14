@@ -30,12 +30,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { useLocalStorage } from "@/hooks/useLocalStorage";
 
 /** TEMP: shown on the sign-in and sign-up pages while Braggr is in beta. */
 function BetaNotice() {
-  const [open, setOpen] = useState(true);
+  const [seen, setSeen] = useLocalStorage("beta-notice-open", false);
   return (
-    <AlertDialog open={open} onOpenChange={setOpen}>
+    <AlertDialog open={!seen} onOpenChange={setSeen}>
       <AlertDialogContent className="data-[size=default]:sm:max-w-md">
         <AlertDialogHeader>
           <AlertDialogTitle className="text-lg">
@@ -75,7 +76,7 @@ function BetaNotice() {
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogAction onClick={() => setOpen(false)}>
+          <AlertDialogAction onClick={() => setSeen(true)}>
             Ok, dude, whatever
           </AlertDialogAction>
         </AlertDialogFooter>
