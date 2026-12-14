@@ -36,7 +36,7 @@ function useFeedMutation<T>(fn: (input: T) => Promise<unknown>) {
   });
 }
 
-function DayPicker({
+export function DayPicker({
   date,
   setDate,
 }: {
@@ -336,7 +336,13 @@ function FeedItem({
   );
 }
 
-function GameSection({ groupId, game }: { groupId: string; game: FeedGame }) {
+export function GameSection({
+  groupId,
+  game,
+}: {
+  groupId: string;
+  game: FeedGame;
+}) {
   const posted = game.results.length;
   const iPosted = game.results.some((r) => r.mine);
   // The server sends one ranked block per puzzle; label them when there's more than one.
@@ -407,7 +413,7 @@ function GameSection({ groupId, game }: { groupId: string; game: FeedGame }) {
   );
 }
 
-function FeedSkeleton() {
+export function FeedSkeleton() {
   return (
     <div
       className="flex flex-col gap-4"

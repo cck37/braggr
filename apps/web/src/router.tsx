@@ -12,15 +12,11 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { Toaster } from "@/components/ui/sonner";
 import { ApiError } from "@/lib/api";
-import {
-  groupQuery,
-  groupsQuery,
-  lastGroup,
-  sessionQuery,
-} from "@/lib/queries";
+import { groupQuery, groupsQuery, sessionQuery } from "@/lib/queries";
 import { AuthPage } from "@/pages/auth";
 import { GroupPage } from "@/pages/group";
 import { GroupSettingsPage } from "@/pages/group-settings";
+import { HomePage } from "@/pages/home";
 import { JoinPage } from "@/pages/join";
 import { OnboardingPage } from "@/pages/onboarding";
 import { MemberStatsPage, MyStatsPage } from "@/pages/stats";
@@ -63,20 +59,6 @@ const redirectSearch = (s: Record<string, unknown>): { redirect?: string } =>
  * staleTime: "static". A static read ignores invalidation, so after sign-in
  * the guards kept seeing the cached "signed out" session.
  */
-
-// "/" decides where you belong: sign-in, onboarding, or your last group.
-const indexRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: "/",
-  beforeLoad: async ({ context: { queryClient } }) => {
-    const session = await queryClient.query(sessionQuery);
-    if (!session) throw redirect({ to: "/sign-in" });
-    const groups = await queryClient.query(groupsQuery);
-    if (!groups.length) throw redirect({ to: "/onboarding" });
-    const target = groups.find((g) => g.id === lastGroup.get()) ?? groups[0]!;
-    throw redirect({ to: "/g/$groupId", params: { groupId: target.id } });
-  },
-});
 
 const signedOutOnly = async ({
   context: { queryClient },
@@ -143,6 +125,17 @@ const shellRoute = createRoute({
   component: AppShell,
 });
 
+// "/" is the home feed: today's scores from all your groups.
+const homeRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: "/",
+  loader: async ({ context: { queryClient } }) => {
+    const groups = await queryClient.query(groupsQuery);
+    if (!groups.length) throw redirect({ to: "/onboarding" });
+  },
+  component: HomePage,
+});
+
 const loadGroup = async (queryClient: QueryClient, groupId: string) => {
   try {
     await Promise.all([
@@ -150,7 +143,7 @@ const loadGroup = async (queryClient: QueryClient, groupId: string) => {
       queryClient.query(groupsQuery),
     ]);
   } catch (e) {
-    // Not a member (or group deleted): fall back to "/" which picks a valid group.
+    // Not a member (or group deleted): fall back to the home feed.
     if (e instanceof ApiError && e.status === 404) throw redirect({ to: "/" });
     throw e;
   }
@@ -196,13 +189,13 @@ const memberStatsRoute = createRoute({
 });
 
 const routeTree = rootRoute.addChildren([
-  indexRoute,
   signInRoute,
   signUpRoute,
   joinRoute,
   authedRoute.addChildren([
     onboardingRoute,
     shellRoute.addChildren([
+      homeRoute,
       groupRoute,
       groupSettingsRoute,
       memberStatsRoute,
