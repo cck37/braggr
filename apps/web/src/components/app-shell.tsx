@@ -18,7 +18,10 @@ import { groupsQuery, sessionQuery } from "@/lib/queries";
 
 export function Logo() {
   return (
-    <Link to="/" className="font-head text-2xl tracking-tight">
+    <Link
+      to="/"
+      className="font-head text-2xl tracking-tight text-shadow-brutal"
+    >
       Braggr
     </Link>
   );
@@ -135,7 +138,9 @@ export function AppShell() {
 export function CenteredPage({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center gap-6 p-4">
-      <Logo />
+      <div className="bg-primary text-primary-foreground text-center text-lg max-w-md px-1">
+        <Logo />
+      </div>
       <div className="w-full max-w-md">{children}</div>
     </div>
   );
