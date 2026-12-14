@@ -41,6 +41,8 @@ describe("posting results", () => {
       ["bandle", "sample-3of6", "3/6", true],
       ["krillion", "sample-360", "360 pts", true],
       ["perceptle", "sample-grade-d", "48 pts", false],
+      ["betweenle", "sample-3of5", "3/5", true],
+      ["clues-by-sam", "sample-brutal", "< 35 min", true],
     ];
     for (const [game, name, display, hasGrid] of samples) {
       const r = await call(alice, "POST", "/results", { source: "PASTE", text: await sample(game, name), localDate: today });
