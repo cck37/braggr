@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 export type ResultView = {
   gameId: string;
   puzzleKey: string;
-  display: string;
+  display: string | null;
   failed: boolean;
   grid: string | null;
   details: Record<string, string | number> | null;

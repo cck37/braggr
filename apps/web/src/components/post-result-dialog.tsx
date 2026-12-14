@@ -186,12 +186,26 @@ function ManualForm({ state, setState }: { state: ManualState; setState: (s: Man
   );
 }
 
-export function PostResultDialog() {
+/**
+ * The "Post score" dialog. Pass `gameId` to preselect a game in the manual
+ * form, and `trigger` to replace the default header button.
+ */
+export function PostResultDialog({
+  gameId = "wordle",
+  trigger = (
+    <DialogTrigger render={<Button size="sm" />}>
+      <Plus /> Post score
+    </DialogTrigger>
+  ),
+}: {
+  gameId?: string;
+  trigger?: React.ReactElement;
+}) {
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<Mode>("paste");
   const [text, setText] = useState("");
-  const [manual, setManual] = useState<ManualState>({ gameId: "wordle", puzzle: "", variant: "", score: "", failed: false });
+  const [manual, setManual] = useState<ManualState>({ gameId, puzzle: "", variant: "", score: "", failed: false });
 
   const parsed = text.trim() ? parseShareText(text) : null;
   const manualGame = gamesById.get(manual.gameId)!;
@@ -206,7 +220,7 @@ export function PostResultDialog() {
   const reset = () => {
     setText("");
     setMode("paste");
-    setManual({ gameId: "wordle", puzzle: "", variant: "", score: "", failed: false });
+    setManual({ gameId, puzzle: "", variant: "", score: "", failed: false });
   };
 
   const submit = useMutation({
@@ -247,9 +261,7 @@ export function PostResultDialog() {
         if (!o) reset();
       }}
     >
-      <DialogTrigger render={<Button size="sm" />}>
-        <Plus /> Post score
-      </DialogTrigger>
+      {trigger}
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Post a score</DialogTitle>

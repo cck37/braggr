@@ -48,12 +48,17 @@ export function safeRedirect(path: string | undefined) {
   return path && path.startsWith("/") && !path.startsWith("//") ? path : "/";
 }
 
-const fetchMyResults = (date: string) => unwrap(api.results.mine.$get({ query: { date } }));
+const fetchFeed = (groupId: string, date: string) =>
+  unwrap(api.groups[":groupId"].feed.$get({ param: { groupId }, query: { date } }));
 
-export const myResultsQuery = (date: string) =>
+/** One day of a group's results. Under ["results"], so posting refreshes it. */
+export const feedQuery = (groupId: string, date: string) =>
   queryOptions({
-    queryKey: ["results", "mine", date],
-    queryFn: () => fetchMyResults(date),
+    queryKey: ["results", "feed", groupId, date],
+    queryFn: () => fetchFeed(groupId, date),
+    refetchInterval: 60_000,
   });
 
-export type MyResult = Awaited<ReturnType<typeof fetchMyResults>>[number];
+export type Feed = Awaited<ReturnType<typeof fetchFeed>>;
+export type FeedGame = Feed["games"][number];
+export type FeedResult = FeedGame["results"][number];

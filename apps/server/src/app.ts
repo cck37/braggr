@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { logger } from "hono/logger";
 import { auth } from "./lib/auth.ts";
+import { feed } from "./routes/feed.ts";
 import { gamesRoute } from "./routes/games.ts";
 import { groups } from "./routes/groups.ts";
 import { invites } from "./routes/invites.ts";
@@ -12,6 +13,7 @@ const api = new Hono()
   .on(["GET", "POST"], "/auth/*", (c) => auth.handler(c.req.raw))
   .route("/games", gamesRoute)
   .route("/groups", groups)
+  .route("/groups", feed)
   .route("/invites", invites)
   .route("/results", results);
 

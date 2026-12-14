@@ -6,13 +6,20 @@
 // so Ctrl+C never reaches the servers and they keep running.
 //
 // Ports: PORT (API, default 3000) and WEB_PORT (web, default 5173).
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 
 const root = join(import.meta.dir, "..");
 const bun = process.execPath;
 
+// The API runs from the repo root so `--hot` also reloads on changes to
+// packages/shared (the parsers). Bun only watches files under its working
+// directory. Run from the root, it doesn't load apps/server/.env by itself.
+const serverEnv = join(root, "apps", "server", ".env");
+const apiCmd = [bun, "--hot", ...(existsSync(serverEnv) ? ["--env-file", serverEnv] : []), join("apps", "server", "src", "index.ts")];
+
 const servers = [
-  { name: "api", cmd: [bun, "--hot", "src/index.ts"], cwd: join(root, "apps", "server") },
+  { name: "api", cmd: apiCmd, cwd: root },
   { name: "web", cmd: [bun, join(root, "node_modules", "vite", "bin", "vite.js")], cwd: join(root, "apps", "web") },
 ].map((s) => ({
   ...s,
