@@ -30,7 +30,7 @@ COPY --from=build /usr/src/app/apps/web/dist apps/web/dist
 USER bun
 EXPOSE 3000/tcp
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s \
-  CMD bun -e "fetch('http://localhost:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+  CMD bun -e "fetch('http://localhost:'+(process.env.PORT||3000)+'/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 WORKDIR /usr/src/app/apps/server
 # start.ts applies migrations, then boots the server (no shell script = no CRLF/chmod issues)
 ENTRYPOINT ["bun", "run", "scripts/start.ts"]

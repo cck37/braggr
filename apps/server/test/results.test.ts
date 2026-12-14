@@ -105,6 +105,34 @@ describe("posting results", () => {
     expect(r.status).toBe(400);
   });
 
+  test("a chosen past date files the score under that day", async () => {
+    const alice = await signUp("alice");
+    const lastWeek = new Date(Date.now() - 7 * 86_400_000).toISOString().slice(0, 10);
+    const r = await call(alice, "POST", "/results", {
+      source: "MANUAL", gameId: "wordle", puzzle: "1995", score: 4, failed: false, localDate: today, playedOn: lastWeek,
+    });
+    expect(r.status).toBe(201);
+    expect(r.body.result.puzzleDate).toBe(lastWeek);
+    const paste = await call(alice, "POST", "/results", { source: "PASTE", text: "Wordle 1996 3/6", localDate: today, playedOn: lastWeek });
+    expect(paste.body.result.puzzleDate).toBe(lastWeek);
+  });
+
+  test("a future date is rejected", async () => {
+    const alice = await signUp("alice");
+    const tomorrow = new Date(Date.parse(`${today}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+    const r = await call(alice, "POST", "/results", { source: "PASTE", text: "Wordle 2002 3/6", localDate: today, playedOn: tomorrow });
+    expect(r.status).toBe(400);
+    expect(r.body.error).toBe("That date is in the future");
+  });
+
+  test("date-keyed games keep their own date", async () => {
+    const alice = await signUp("alice");
+    const lastWeek = new Date(Date.now() - 7 * 86_400_000).toISOString().slice(0, 10);
+    const text = await sample("mini", "sample-2m20s");
+    const r = await call(alice, "POST", "/results", { source: "PASTE", text, localDate: today, playedOn: lastWeek });
+    expect(r.body.result.puzzleDate).toBe(r.body.result.puzzleKey);
+  });
+
   test("posting requires sign-in", async () => {
     expect((await call(null, "POST", "/results", { source: "PASTE", text: "Wordle 2002 3/6", localDate: today })).status).toBe(401);
   });

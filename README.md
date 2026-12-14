@@ -31,6 +31,25 @@ bun run typecheck
 docker compose up --build   # app on :3000, applies migrations on start
 ```
 
+## Deploy to Render (free plan)
+`render.yaml` describes the whole setup: the Docker web service and a Postgres database.
+
+1. In the Render dashboard, choose **New > Blueprint** and connect this GitHub repo.
+2. Render reads `render.yaml` and lists `braggr` (web service) and `braggr-db` (database). Click **Apply**.
+3. The first build takes a few minutes. The app is then at the `onrender.com` URL on the service's page.
+   Every push to `main` deploys again.
+
+On start, the container applies migrations and syncs the game list, so there's nothing to run by hand.
+Render generates `BETTER_AUTH_SECRET`, and the server takes its public URL from `RENDER_EXTERNAL_URL`.
+If you add a custom domain, set `BETTER_AUTH_URL` to it in the service's environment settings.
+
+Free plan limits (see render.com/docs/free):
+- **Sleep:** the app sleeps after 15 minutes without visits; the next visit waits about a minute.
+- **Database expiry:** the free database expires 30 days after creation. You then have 14 days to
+  upgrade it to a paid plan before Render deletes it and its data. Only one free database is allowed per workspace.
+- **No backups:** to keep a copy, use the database's **External Database URL** from its Render page:
+  `docker run --rm postgres:17 pg_dump "<external URL>" > braggr-backup.sql`
+
 ## Layout
 - `apps/server`: Hono API, Prisma schema, Better Auth
 - `apps/web`: React + Vite + Tailwind v4 + Base UI components from neobrutalism.com, theme preset r90Lw.

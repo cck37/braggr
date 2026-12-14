@@ -98,6 +98,29 @@ function PasteForm({ text, setText }: { text: string; setText: (t: string) => vo
   );
 }
 
+/**
+ * The day the score counts for. Defaults to today; pick an earlier day when
+ * posting a puzzle you played before. Date-keyed games (the Mini) skip it:
+ * their puzzle date already is the day.
+ */
+function PlayedOnField({ value, setValue }: { value: string; setValue: (d: string) => void }) {
+  const today = todayLocal();
+  return (
+    <Field>
+      <FieldLabel htmlFor="played-on">Played on</FieldLabel>
+      <Input
+        id="played-on"
+        type="date"
+        max={today}
+        value={value}
+        onChange={(e) => setValue(e.target.value || today)}
+        className="w-auto"
+      />
+      {value !== today && <FieldDescription>This score goes into that day's leaderboard.</FieldDescription>}
+    </Field>
+  );
+}
+
 type ManualState = { gameId: string; puzzle: string; variant: string; score: string; failed: boolean };
 
 function scoreFromInput(game: GameDef, raw: string): number | null {
@@ -169,7 +192,7 @@ function ManualForm({ state, setState }: { state: ManualState; setState: (s: Man
         <Input
           id="score"
           inputMode={game.scoring === "TIME" ? "text" : "numeric"}
-          placeholder={game.scoring === "TIME" ? "2:20" : game.maxScore ? `0–${game.maxScore}` : ""}
+          placeholder={game.scoring === "TIME" ? "2:20" : game.maxScore ? `${game.unit === "guesses" ? 1 : 0}–${game.maxScore}` : ""}
           disabled={state.failed}
           value={state.score}
           onChange={(e) => set("score", e.target.value)}
@@ -206,6 +229,7 @@ export function PostResultDialog({
   const [mode, setMode] = useState<Mode>("paste");
   const [text, setText] = useState("");
   const [manual, setManual] = useState<ManualState>({ gameId, puzzle: "", variant: "", score: "", failed: false });
+  const [playedOn, setPlayedOn] = useState(todayLocal);
 
   const parsed = text.trim() ? parseShareText(text) : null;
   const manualGame = gamesById.get(manual.gameId)!;
@@ -221,6 +245,7 @@ export function PostResultDialog({
     setText("");
     setMode("paste");
     setManual({ gameId, puzzle: "", variant: "", score: "", failed: false });
+    setPlayedOn(todayLocal());
   };
 
   const submit = useMutation({
@@ -238,7 +263,7 @@ export function PostResultDialog({
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const localDate = todayLocal();
-    if (mode === "paste") submit.mutate({ source: "PASTE", text, localDate });
+    if (mode === "paste") submit.mutate({ source: "PASTE", text, localDate, playedOn });
     else
       submit.mutate({
         source: "MANUAL",
@@ -248,6 +273,7 @@ export function PostResultDialog({
         score: scoreFromInput(manualGame, manual.score),
         failed: manual.failed,
         localDate,
+        playedOn,
       });
   };
 
@@ -288,6 +314,9 @@ export function PostResultDialog({
           {mode === "paste" ? (
             <>
               <PasteForm text={text} setText={setText} />
+              {parsed && !gamesById.get(parsed.gameId)?.keyedByDate && (
+                <PlayedOnField value={playedOn} setValue={setPlayedOn} />
+              )}
               {parsed && <Preview result={parsed} />}
               {text.trim() && !parsed && (
                 <FieldError>
@@ -301,6 +330,7 @@ export function PostResultDialog({
           ) : (
             <>
               <ManualForm state={manual} setState={setManual} />
+              {!manualGame.keyedByDate && <PlayedOnField value={playedOn} setValue={setPlayedOn} />}
               {manualBuilt.ok ? (
                 <Preview result={manualBuilt.result} />
               ) : (

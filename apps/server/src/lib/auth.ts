@@ -2,7 +2,8 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { db } from "./db.ts";
 
-const baseURL = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
+// The public URL. On Render it comes from RENDER_EXTERNAL_URL automatically.
+const baseURL = process.env.BETTER_AUTH_URL ?? process.env.RENDER_EXTERNAL_URL ?? "http://localhost:3000";
 
 export const auth = betterAuth({
   baseURL,

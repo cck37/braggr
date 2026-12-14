@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Spinner } from "@/components/ui/spinner";
 import { UserAvatar } from "@/components/user-avatar";
 import { api, errorMessage, unwrap } from "@/lib/api";
 import { dayLabel, shiftDate, todayLocal } from "@/lib/dates";
@@ -293,6 +292,69 @@ function GameSection({ groupId, game }: { groupId: string; game: FeedGame }) {
   );
 }
 
+function FeedSkeleton() {
+  return (
+    <div className="flex flex-col gap-4" aria-busy="true" aria-label="Loading scores">
+      {[0, 1].map((i) => (
+        <div key={i} className="flex animate-pulse flex-col gap-4 rounded border-2 bg-card p-6">
+          <div className="h-5 w-32 rounded bg-muted" />
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div className="h-32 rounded bg-muted" />
+            <div className="h-32 rounded bg-muted" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** "No scores yesterday" or "No scores on Mon, Dec 8". */
+function emptyDayTitle(date: string) {
+  const label = dayLabel(date);
+  return label === "Yesterday" ? "No scores yesterday" : `No scores on ${label}`;
+}
+
+/** Nobody in the group has posted on this day. */
+function EmptyDay({ date, games }: { date: string; games: FeedGame[] }) {
+  const isToday = date === todayLocal();
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{isToday ? "No scores yet today" : emptyDayTitle(date)}</CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4">
+        {isToday && (
+          <ol className="flex list-decimal flex-col gap-1 ps-5 text-sm">
+            <li>Play one of the group's games.</li>
+            <li>Tap Share in the game, then Post score here and paste it.</li>
+            <li>Everyone else's scores for that puzzle stay hidden until you post yours.</li>
+          </ol>
+        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {games.map((g) =>
+            g.url ? (
+              <Button
+                key={g.id}
+                nativeButton={false}
+                variant="outline"
+                size="sm"
+                render={<a href={g.url} target="_blank" rel="noreferrer" />}
+              >
+                {g.name}
+              </Button>
+            ) : (
+              <span key={g.id} className="rounded border-2 px-2.5 py-1 text-sm">
+                {g.name}
+              </span>
+            ),
+          )}
+          {isToday && <PostResultDialog gameId={games[0]?.id} />}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 /** A group's scores for one day: a leaderboard per game, with other people's spoilers hidden. */
 export function GroupFeed({ groupId }: { groupId: string }) {
   const [date, setDate] = useState(todayLocal);
@@ -305,13 +367,13 @@ export function GroupFeed({ groupId }: { groupId: string }) {
         <DayPicker date={date} setDate={setDate} />
       </div>
       {isPending ? (
-        <div className="flex justify-center p-8">
-          <Spinner />
-        </div>
+        <FeedSkeleton />
       ) : isError ? (
         <p className="text-destructive">{errorMessage(error)}</p>
       ) : data.games.length === 0 ? (
         <p className="text-muted-foreground">This group doesn't track any games. Pick some in Settings.</p>
+      ) : data.games.every((g) => g.results.length === 0) ? (
+        <EmptyDay date={date} games={data.games} />
       ) : (
         // Games with scores first, then the rest; registry order within each.
         [...data.games]

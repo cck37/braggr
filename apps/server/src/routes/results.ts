@@ -66,8 +66,11 @@ export const results = new Hono<AppEnv>()
     }
 
     const game = gamesById.get(parsed.gameId)!;
-    // Date-keyed games (the Mini) carry their own date; others use the player's today.
-    const puzzleDate = game.keyedByDate ? new Date(`${parsed.puzzleKey}T00:00:00Z`) : today;
+    // Date-keyed games (the Mini) carry their own date. Others use the day the
+    // player picked, which defaults to their today.
+    const playedOn = input.playedOn ? new Date(`${input.playedOn}T00:00:00Z`) : today;
+    if (playedOn > today) throw new HTTPException(400, { message: "That date is in the future" });
+    const puzzleDate = game.keyedByDate ? new Date(`${parsed.puzzleKey}T00:00:00Z`) : playedOn;
 
     try {
       const result = await db.result.create({
