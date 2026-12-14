@@ -56,9 +56,9 @@ const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
   beforeLoad: async ({ context: { queryClient } }) => {
-    const session = await queryClient.ensureQueryData(sessionQuery);
+    const session = await queryClient.query({ ...sessionQuery, staleTime: "static" });
     if (!session) throw redirect({ to: "/sign-in" });
-    const groups = await queryClient.fetchQuery(groupsQuery);
+    const groups = await queryClient.query(groupsQuery);
     if (!groups.length) throw redirect({ to: "/onboarding" });
     const target = groups.find((g) => g.id === lastGroup.get()) ?? groups[0]!;
     throw redirect({ to: "/g/$groupId", params: { groupId: target.id } });
@@ -66,7 +66,7 @@ const indexRoute = createRoute({
 });
 
 const signedOutOnly = async ({ context: { queryClient } }: { context: Ctx }) => {
-  if (await queryClient.ensureQueryData(sessionQuery)) throw redirect({ to: "/" });
+  if (await queryClient.query({ ...sessionQuery, staleTime: "static" })) throw redirect({ to: "/" });
 };
 
 const signInRoute = createRoute({
@@ -103,7 +103,7 @@ const authedRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: "authed",
   beforeLoad: async ({ context: { queryClient }, location }) => {
-    const session = await queryClient.ensureQueryData(sessionQuery);
+    const session = await queryClient.query({ ...sessionQuery, staleTime: "static" });
     if (!session) throw redirect({ to: "/sign-in", search: { redirect: location.href } });
   },
 });
@@ -111,7 +111,7 @@ const authedRoute = createRoute({
 const onboardingRoute = createRoute({
   getParentRoute: () => authedRoute,
   path: "/onboarding",
-  loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(groupsQuery),
+  loader: ({ context: { queryClient } }) => queryClient.query({ ...groupsQuery, staleTime: "static" }),
   component: OnboardingPage,
 });
 
@@ -123,7 +123,7 @@ const shellRoute = createRoute({
 
 const loadGroup = async (queryClient: QueryClient, groupId: string) => {
   try {
-    await Promise.all([queryClient.ensureQueryData(groupQuery(groupId)), queryClient.ensureQueryData(groupsQuery)]);
+    await Promise.all([queryClient.query({ ...groupQuery(groupId), staleTime: "static" }), queryClient.query({ ...groupsQuery, staleTime: "static" })]);
   } catch (e) {
     // Not a member (or group deleted): fall back to "/" which picks a valid group.
     if (e instanceof ApiError && e.status === 404) throw redirect({ to: "/" });
