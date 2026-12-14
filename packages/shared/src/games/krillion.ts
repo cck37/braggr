@@ -15,7 +15,7 @@ import { emojiRows, lines, puzzleNumber } from "./util.ts";
 
 const HEADER = /Krillion\s+#\s*([\d,.]+)/i;
 const POINTS = /^(\d[\d,]*)$/;
-const ICONS = ["🦑", "⬛", "⬜", "🦐"];
+const ICONS = ["🫧", "⬛", "🤡", "🐟", "🦑", "🏮", "🌟"];
 
 export function parseKrillion(text: string): ParsedResult | null {
   const m = HEADER.exec(text);
@@ -43,6 +43,7 @@ export const krillion: GameDef = {
   lowerIsBetter: false,
   canFail: false,
   unit: "points",
+  url: "https://krillion.io/",
   parse: parseKrillion,
   format: (r) => `${r.score ?? 0} pts`,
 };
