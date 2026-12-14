@@ -18,6 +18,14 @@ describe("registry", () => {
         expect(claimedBy).toEqual([game]);
         expect(parseShareText(text)?.gameId).toBe(game);
       });
+
+      // Git stores fixtures with LF; pastes on Windows arrive with CRLF.
+      test(`${game}/${name} parses the same with CRLF and LF line endings`, async () => {
+        const lf = (await fixture(game, name)).replace(/\r\n/g, "\n");
+        const crlf = lf.replace(/\n/g, "\r\n");
+        expect(parseShareText(crlf)).toEqual(parseShareText(lf));
+        expect(parseShareText(lf)).not.toBeNull();
+      });
     }
   }
 
