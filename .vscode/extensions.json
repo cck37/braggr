@@ -1,0 +1,11 @@
+{
+  // Shown as suggestions when the folder is opened in VS Code or VSCodium.
+  "recommendations": [
+    "bradlc.vscode-tailwindcss",
+    "esbenp.prettier-vscode",
+    "dbaeumer.vscode-eslint"
+  ],
+  // Windi CSS is discontinued and doesn't understand Tailwind v4's @theme,
+  // so it reports valid classes like bg-background as invalid.
+  "unwantedRecommendations": ["voorjaar.windicss-intellisense"]
+}
