@@ -12,7 +12,12 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { Toaster } from "@/components/ui/sonner";
 import { ApiError } from "@/lib/api";
-import { groupQuery, groupsQuery, lastGroup, sessionQuery } from "@/lib/queries";
+import {
+  groupQuery,
+  groupsQuery,
+  lastGroup,
+  sessionQuery,
+} from "@/lib/queries";
 import { AuthPage } from "@/pages/auth";
 import { GroupPage } from "@/pages/group";
 import { GroupSettingsPage } from "@/pages/group-settings";
@@ -27,7 +32,9 @@ function NotFound() {
     <CenteredPage>
       <div className="flex flex-col items-center gap-4 text-center">
         <h1 className="text-3xl">Page not found</h1>
-        <Button nativeButton={false} render={<Link to="/" />}>Go home</Button>
+        <Button nativeButton={false} render={<Link to="/" />}>
+          Go home
+        </Button>
       </div>
     </CenteredPage>
   );
@@ -56,7 +63,10 @@ const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
   beforeLoad: async ({ context: { queryClient } }) => {
-    const session = await queryClient.query({ ...sessionQuery, staleTime: "static" });
+    const session = await queryClient.query({
+      ...sessionQuery,
+      staleTime: "static",
+    });
     if (!session) throw redirect({ to: "/sign-in" });
     const groups = await queryClient.query(groupsQuery);
     if (!groups.length) throw redirect({ to: "/onboarding" });
@@ -65,8 +75,13 @@ const indexRoute = createRoute({
   },
 });
 
-const signedOutOnly = async ({ context: { queryClient } }: { context: Ctx }) => {
-  if (await queryClient.query({ ...sessionQuery, staleTime: "static" })) throw redirect({ to: "/" });
+const signedOutOnly = async ({
+  context: { queryClient },
+}: {
+  context: Ctx;
+}) => {
+  if (await queryClient.query({ ...sessionQuery, staleTime: "static" }))
+    throw redirect({ to: "/" });
 };
 
 const signInRoute = createRoute({
@@ -75,7 +90,9 @@ const signInRoute = createRoute({
   validateSearch: redirectSearch,
   beforeLoad: signedOutOnly,
   component: function SignIn() {
-    return <AuthPage mode="sign-in" redirect={signInRoute.useSearch().redirect} />;
+    return (
+      <AuthPage mode="sign-in" redirect={signInRoute.useSearch().redirect} />
+    );
   },
 });
 
@@ -85,7 +102,9 @@ const signUpRoute = createRoute({
   validateSearch: redirectSearch,
   beforeLoad: signedOutOnly,
   component: function SignUp() {
-    return <AuthPage mode="sign-up" redirect={signUpRoute.useSearch().redirect} />;
+    return (
+      <AuthPage mode="sign-up" redirect={signUpRoute.useSearch().redirect} />
+    );
   },
 });
 
@@ -103,15 +122,20 @@ const authedRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: "authed",
   beforeLoad: async ({ context: { queryClient }, location }) => {
-    const session = await queryClient.query({ ...sessionQuery, staleTime: "static" });
-    if (!session) throw redirect({ to: "/sign-in", search: { redirect: location.href } });
+    const session = await queryClient.query({
+      ...sessionQuery,
+      staleTime: "static",
+    });
+    if (!session)
+      throw redirect({ to: "/sign-in", search: { redirect: location.href } });
   },
 });
 
 const onboardingRoute = createRoute({
   getParentRoute: () => authedRoute,
   path: "/onboarding",
-  loader: ({ context: { queryClient } }) => queryClient.query({ ...groupsQuery, staleTime: "static" }),
+  loader: ({ context: { queryClient } }) =>
+    queryClient.query({ ...groupsQuery, staleTime: "static" }),
   component: OnboardingPage,
 });
 
@@ -123,7 +147,10 @@ const shellRoute = createRoute({
 
 const loadGroup = async (queryClient: QueryClient, groupId: string) => {
   try {
-    await Promise.all([queryClient.query({ ...groupQuery(groupId), staleTime: "static" }), queryClient.query({ ...groupsQuery, staleTime: "static" })]);
+    await Promise.all([
+      queryClient.query({ ...groupQuery(groupId), staleTime: "static" }),
+      queryClient.query({ ...groupsQuery, staleTime: "static" }),
+    ]);
   } catch (e) {
     // Not a member (or group deleted): fall back to "/" which picks a valid group.
     if (e instanceof ApiError && e.status === 404) throw redirect({ to: "/" });
@@ -134,7 +161,8 @@ const loadGroup = async (queryClient: QueryClient, groupId: string) => {
 const groupRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: "/g/$groupId",
-  loader: ({ context: { queryClient }, params }) => loadGroup(queryClient, params.groupId),
+  loader: ({ context: { queryClient }, params }) =>
+    loadGroup(queryClient, params.groupId),
   component: function Group() {
     return <GroupPage groupId={groupRoute.useParams().groupId} />;
   },
@@ -143,9 +171,12 @@ const groupRoute = createRoute({
 const groupSettingsRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: "/g/$groupId/settings",
-  loader: ({ context: { queryClient }, params }) => loadGroup(queryClient, params.groupId),
+  loader: ({ context: { queryClient }, params }) =>
+    loadGroup(queryClient, params.groupId),
   component: function GroupSettings() {
-    return <GroupSettingsPage groupId={groupSettingsRoute.useParams().groupId} />;
+    return (
+      <GroupSettingsPage groupId={groupSettingsRoute.useParams().groupId} />
+    );
   },
 });
 
@@ -158,7 +189,8 @@ const myStatsRoute = createRoute({
 const memberStatsRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: "/g/$groupId/u/$userId",
-  loader: ({ context: { queryClient }, params }) => loadGroup(queryClient, params.groupId),
+  loader: ({ context: { queryClient }, params }) =>
+    loadGroup(queryClient, params.groupId),
   component: function MemberStats() {
     const { groupId, userId } = memberStatsRoute.useParams();
     return <MemberStatsPage groupId={groupId} userId={userId} />;
@@ -170,7 +202,15 @@ const routeTree = rootRoute.addChildren([
   signInRoute,
   signUpRoute,
   joinRoute,
-  authedRoute.addChildren([onboardingRoute, shellRoute.addChildren([groupRoute, groupSettingsRoute, memberStatsRoute, myStatsRoute])]),
+  authedRoute.addChildren([
+    onboardingRoute,
+    shellRoute.addChildren([
+      groupRoute,
+      groupSettingsRoute,
+      memberStatsRoute,
+      myStatsRoute,
+    ]),
+  ]),
 ]);
 
 export function createAppRouter(queryClient: QueryClient) {

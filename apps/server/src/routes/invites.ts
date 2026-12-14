@@ -17,12 +17,24 @@ export const invites = new Hono<AppEnv>()
   .get("/:code", async (c) => {
     const invite = await db.invite.findUnique({
       where: { code: c.req.param("code") },
-      include: { group: { select: { id: true, name: true, _count: { select: { memberships: true } } } } },
+      include: {
+        group: {
+          select: {
+            id: true,
+            name: true,
+            _count: { select: { memberships: true } },
+          },
+        },
+      },
     });
     if (!invite) throw new HTTPException(404, { message: "Invite not found" });
     const user = c.get("user");
     const alreadyMember = user
-      ? !!(await db.membership.findUnique({ where: { userId_groupId: { userId: user.id, groupId: invite.groupId } } }))
+      ? !!(await db.membership.findUnique({
+          where: {
+            userId_groupId: { userId: user.id, groupId: invite.groupId },
+          },
+        }))
       : false;
     return c.json({
       groupId: alreadyMember ? invite.group.id : null,
@@ -38,7 +50,8 @@ export const invites = new Hono<AppEnv>()
     const code = c.req.param("code");
     const groupId = await db.$transaction(async (tx) => {
       const invite = await tx.invite.findUnique({ where: { code } });
-      if (!invite) throw new HTTPException(404, { message: "Invite not found" });
+      if (!invite)
+        throw new HTTPException(404, { message: "Invite not found" });
 
       const existing = await tx.membership.findUnique({
         where: { userId_groupId: { userId: user.id, groupId: invite.groupId } },
@@ -53,16 +66,28 @@ export const invites = new Hono<AppEnv>()
           code,
           AND: [
             { OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
-            { OR: [{ maxUses: null }, { uses: { lt: tx.invite.fields.maxUses } }] },
+            {
+              OR: [
+                { maxUses: null },
+                { uses: { lt: tx.invite.fields.maxUses } },
+              ],
+            },
           ],
         },
         data: { uses: { increment: 1 } },
       });
       if (!count) {
         const status = inviteStatus(invite, now);
-        throw new HTTPException(410, { message: status === "active" ? "Invite no longer valid" : statusMessage[status] });
+        throw new HTTPException(410, {
+          message:
+            status === "active"
+              ? "Invite no longer valid"
+              : statusMessage[status],
+        });
       }
-      await tx.membership.create({ data: { userId: user.id, groupId: invite.groupId, role: "MEMBER" } });
+      await tx.membership.create({
+        data: { userId: user.id, groupId: invite.groupId, role: "MEMBER" },
+      });
       return invite.groupId;
     });
     return c.json({ groupId });

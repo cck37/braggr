@@ -1,7 +1,17 @@
 import { REACTIONS, type ReactionEmoji } from "@braggr/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ChevronLeft, ChevronRight, Crown, EyeOff, MessageSquare, Send, SmilePlus, Trash2, X } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Crown,
+  EyeOff,
+  MessageSquare,
+  Send,
+  SmilePlus,
+  Trash2,
+  X,
+} from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { PostResultDialog } from "@/components/post-result-dialog";
@@ -26,14 +36,27 @@ function useFeedMutation<T>(fn: (input: T) => Promise<unknown>) {
   });
 }
 
-function DayPicker({ date, setDate }: { date: string; setDate: (d: string) => void }) {
+function DayPicker({
+  date,
+  setDate,
+}: {
+  date: string;
+  setDate: (d: string) => void;
+}) {
   const today = todayLocal();
   return (
     <div className="flex items-center gap-2">
-      <Button variant="outline" size="icon-sm" aria-label="Previous day" onClick={() => setDate(shiftDate(date, -1))}>
+      <Button
+        variant="outline"
+        size="icon-sm"
+        aria-label="Previous day"
+        onClick={() => setDate(shiftDate(date, -1))}
+      >
         <ChevronLeft />
       </Button>
-      <span className="min-w-28 text-center font-head">{dayLabel(date, today)}</span>
+      <span className="min-w-28 text-center font-head">
+        {dayLabel(date, today)}
+      </span>
       <Button
         variant="outline"
         size="icon-sm"
@@ -51,12 +74,18 @@ function Place({ place }: { place: number | null }) {
   if (place === null) return null;
   if (place === 1)
     return (
-      <span className="flex size-7 items-center justify-center rounded-full border-2 bg-chart-5 text-black" title="1st place">
+      <span
+        className="flex size-7 items-center justify-center rounded-full border-2 bg-chart-5 text-black"
+        title="1st place"
+      >
         <Crown className="size-4" />
       </span>
     );
   return (
-    <span className="flex size-7 items-center justify-center rounded-full border-2 bg-card font-head text-sm" title={`Place ${place}`}>
+    <span
+      className="flex size-7 items-center justify-center rounded-full border-2 bg-card font-head text-sm"
+      title={`Place ${place}`}
+    >
       {place}
     </span>
   );
@@ -66,7 +95,15 @@ function Place({ place }: { place: number | null }) {
  * A puzzle the viewer hasn't posted yet: one line saying who has played it,
  * with no scores, places or comments.
  */
-function HiddenPuzzle({ gameId, puzzleKey, results }: { gameId: string; puzzleKey: string; results: FeedResult[] }) {
+function HiddenPuzzle({
+  gameId,
+  puzzleKey,
+  results,
+}: {
+  gameId: string;
+  puzzleKey: string;
+  results: FeedResult[];
+}) {
   const comments = results.reduce((n, r) => n + r.commentCount, 0);
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded border-2 border-dashed bg-card px-3 py-2">
@@ -74,24 +111,40 @@ function HiddenPuzzle({ gameId, puzzleKey, results }: { gameId: string; puzzleKe
       <span className="font-head">{puzzleLabel(gameId, puzzleKey)}</span>
       <span className="flex items-center -space-x-1.5">
         {results.map((r) => (
-          <UserAvatar key={r.id} name={r.user.name} image={r.user.image} className="size-6 border-2" />
+          <UserAvatar
+            key={r.id}
+            name={r.user.name}
+            image={r.user.image}
+            className="size-6 border-2"
+          />
         ))}
       </span>
       <span className="min-w-0 text-sm text-muted-foreground">
         {results.map((r) => r.user.name).join(", ")} played
-        {comments > 0 && ` · ${comments} ${comments === 1 ? "comment" : "comments"}`}
+        {comments > 0 &&
+          ` · ${comments} ${comments === 1 ? "comment" : "comments"}`}
       </span>
       <PostResultDialog
         gameId={gameId}
         trigger={
-          <DialogTrigger render={<Button variant="outline" size="xs" className="ms-auto" />}>Post yours to reveal</DialogTrigger>
+          <DialogTrigger
+            render={<Button variant="outline" size="xs" className="ms-auto" />}
+          >
+            Post yours to reveal
+          </DialogTrigger>
         }
       />
     </div>
   );
 }
 
-function Reactions({ groupId, result }: { groupId: string; result: FeedResult }) {
+function Reactions({
+  groupId,
+  result,
+}: {
+  groupId: string;
+  result: FeedResult;
+}) {
   const toggle = useFeedMutation((emoji: ReactionEmoji) =>
     unwrap(
       api.groups[":groupId"].results[":resultId"].reactions.$post({
@@ -104,7 +157,11 @@ function Reactions({ groupId, result }: { groupId: string; result: FeedResult })
   const byEmoji = new Map(result.reactions.map((r) => [r.emoji, r]));
   const shown = REACTIONS.filter((e) => picking || byEmoji.has(e));
   return (
-    <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Reactions">
+    <div
+      className="flex flex-wrap items-center gap-1"
+      role="group"
+      aria-label="Reactions"
+    >
       {shown.map((emoji) => {
         const r = byEmoji.get(emoji);
         return (
@@ -114,7 +171,9 @@ function Reactions({ groupId, result }: { groupId: string; result: FeedResult })
             aria-pressed={!!r?.mine}
             aria-label={`${emoji} ${r?.count ?? 0}`}
             disabled={toggle.isPending}
-            onClick={() => toggle.mutate(emoji, { onSuccess: () => setPicking(false) })}
+            onClick={() =>
+              toggle.mutate(emoji, { onSuccess: () => setPicking(false) })
+            }
             className={cn(
               "flex h-7 cursor-pointer items-center gap-1 rounded-full border-2 px-2 text-sm disabled:cursor-wait",
               r?.mine ? "bg-accent text-accent-foreground" : "bg-card",
@@ -138,7 +197,13 @@ function Reactions({ groupId, result }: { groupId: string; result: FeedResult })
   );
 }
 
-function Comments({ groupId, result }: { groupId: string; result: FeedResult }) {
+function Comments({
+  groupId,
+  result,
+}: {
+  groupId: string;
+  result: FeedResult;
+}) {
   const [open, setOpen] = useState(false);
   const [body, setBody] = useState("");
   const add = useFeedMutation((text: string) =>
@@ -150,14 +215,24 @@ function Comments({ groupId, result }: { groupId: string; result: FeedResult }) 
     ),
   );
   const remove = useFeedMutation((commentId: string) =>
-    unwrap(api.groups[":groupId"].comments[":commentId"].$delete({ param: { groupId, commentId } })),
+    unwrap(
+      api.groups[":groupId"].comments[":commentId"].$delete({
+        param: { groupId, commentId },
+      }),
+    ),
   );
 
   const count = result.comments.length;
   if (!open) {
     return (
-      <Button variant="ghost" size="xs" className="self-start" onClick={() => setOpen(true)}>
-        <MessageSquare /> {count ? `${count} ${count === 1 ? "comment" : "comments"}` : "Comment"}
+      <Button
+        variant="ghost"
+        size="xs"
+        className="self-start"
+        onClick={() => setOpen(true)}
+      >
+        <MessageSquare />{" "}
+        {count ? `${count} ${count === 1 ? "comment" : "comments"}` : "Comment"}
       </Button>
     );
   }
@@ -166,9 +241,14 @@ function Comments({ groupId, result }: { groupId: string; result: FeedResult }) 
     <div className="flex flex-col gap-2 rounded border-2 bg-muted/50 p-2">
       {result.comments.map((c) => (
         <div key={c.id} className="group flex items-start gap-2 text-sm">
-          <UserAvatar name={c.user.name} image={c.user.image} className="size-6" />
+          <UserAvatar
+            name={c.user.name}
+            image={c.user.image}
+            className="size-6"
+          />
           <p className="min-w-0 flex-1 break-words">
-            <span className="font-head">{c.mine ? "You" : c.user.name}</span> {c.body}
+            <span className="font-head">{c.mine ? "You" : c.user.name}</span>{" "}
+            {c.body}
           </p>
           {c.canDelete && (
             <Button
@@ -198,7 +278,12 @@ function Comments({ groupId, result }: { groupId: string; result: FeedResult }) 
           aria-label="Comment"
           autoFocus
         />
-        <Button type="submit" size="icon" aria-label="Send" disabled={!body.trim() || add.isPending}>
+        <Button
+          type="submit"
+          size="icon"
+          aria-label="Send"
+          disabled={!body.trim() || add.isPending}
+        >
           <Send />
         </Button>
       </form>
@@ -206,8 +291,16 @@ function Comments({ groupId, result }: { groupId: string; result: FeedResult }) 
   );
 }
 
-function FeedItem({ groupId, result }: { groupId: string; result: FeedResult }) {
-  const remove = useFeedMutation(() => unwrap(api.results[":id"].$delete({ param: { id: result.id } })));
+function FeedItem({
+  groupId,
+  result,
+}: {
+  groupId: string;
+  result: FeedResult;
+}) {
+  const remove = useFeedMutation(() =>
+    unwrap(api.results[":id"].$delete({ param: { id: result.id } })),
+  );
 
   return (
     <div className="flex flex-col gap-2">
@@ -219,7 +312,9 @@ function FeedItem({ groupId, result }: { groupId: string; result: FeedResult }) 
           className="flex items-center gap-2 hover:underline"
         >
           <UserAvatar name={result.user.name} image={result.user.image} />
-          <span className="font-head">{result.mine ? "You" : result.user.name}</span>
+          <span className="font-head">
+            {result.mine ? "You" : result.user.name}
+          </span>
         </Link>
         {result.mine && (
           <Button
@@ -256,13 +351,22 @@ function GameSection({ groupId, game }: { groupId: string; game: FeedGame }) {
         {!iPosted && (
           <span className="ms-auto flex items-center gap-2">
             {game.url && (
-              <Button nativeButton={false} variant="link" size="xs" render={<a href={game.url} target="_blank" rel="noreferrer" />}>
+              <Button
+                nativeButton={false}
+                variant="link"
+                size="xs"
+                render={<a href={game.url} target="_blank" rel="noreferrer" />}
+              >
                 Play
               </Button>
             )}
             <PostResultDialog
               gameId={game.id}
-              trigger={<DialogTrigger render={<Button variant="outline" size="xs" />}>Post yours</DialogTrigger>}
+              trigger={
+                <DialogTrigger render={<Button variant="outline" size="xs" />}>
+                  Post yours
+                </DialogTrigger>
+              }
             />
           </span>
         )}
@@ -273,11 +377,22 @@ function GameSection({ groupId, game }: { groupId: string; game: FeedGame }) {
             const results = game.results.filter((r) => r.puzzleKey === key);
             // A puzzle is hidden as a whole: either you've played it or you haven't.
             if (results.every((r) => r.hidden)) {
-              return <HiddenPuzzle key={key} gameId={game.id} puzzleKey={key} results={results} />;
+              return (
+                <HiddenPuzzle
+                  key={key}
+                  gameId={game.id}
+                  puzzleKey={key}
+                  results={results}
+                />
+              );
             }
             return (
               <div key={key} className="flex flex-col gap-3">
-                {puzzles.length > 1 && <h3 className="font-head text-muted-foreground">{puzzleLabel(game.id, key)}</h3>}
+                {puzzles.length > 1 && (
+                  <h3 className="font-head text-muted-foreground">
+                    {puzzleLabel(game.id, key)}
+                  </h3>
+                )}
                 <div className="grid gap-5 sm:grid-cols-2">
                   {results.map((r) => (
                     <FeedItem key={r.id} groupId={groupId} result={r} />
@@ -294,9 +409,16 @@ function GameSection({ groupId, game }: { groupId: string; game: FeedGame }) {
 
 function FeedSkeleton() {
   return (
-    <div className="flex flex-col gap-4" aria-busy="true" aria-label="Loading scores">
+    <div
+      className="flex flex-col gap-4"
+      aria-busy="true"
+      aria-label="Loading scores"
+    >
       {[0, 1].map((i) => (
-        <div key={i} className="flex animate-pulse flex-col gap-4 rounded border-2 bg-card p-6">
+        <div
+          key={i}
+          className="flex animate-pulse flex-col gap-4 rounded border-2 bg-card p-6"
+        >
           <div className="h-5 w-32 rounded bg-muted" />
           <div className="grid gap-5 sm:grid-cols-2">
             <div className="h-32 rounded bg-muted" />
@@ -311,7 +433,9 @@ function FeedSkeleton() {
 /** "No scores yesterday" or "No scores on Mon, Dec 8". */
 function emptyDayTitle(date: string) {
   const label = dayLabel(date);
-  return label === "Yesterday" ? "No scores yesterday" : `No scores on ${label}`;
+  return label === "Yesterday"
+    ? "No scores yesterday"
+    : `No scores on ${label}`;
 }
 
 /** Nobody in the group has posted on this day. */
@@ -320,14 +444,19 @@ function EmptyDay({ date, games }: { date: string; games: FeedGame[] }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{isToday ? "No scores yet today" : emptyDayTitle(date)}</CardTitle>
+        <CardTitle>
+          {isToday ? "No scores yet today" : emptyDayTitle(date)}
+        </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {isToday && (
           <ol className="flex list-decimal flex-col gap-1 ps-5 text-sm">
             <li>Play one of the group's games.</li>
             <li>Tap Share in the game, then Post score here and paste it.</li>
-            <li>Everyone else's scores for that puzzle stay hidden until you post yours.</li>
+            <li>
+              Everyone else's scores for that puzzle stay hidden until you post
+              yours.
+            </li>
           </ol>
         )}
         <div className="flex flex-wrap items-center gap-2">
@@ -358,7 +487,9 @@ function EmptyDay({ date, games }: { date: string; games: FeedGame[] }) {
 /** A group's scores for one day: a leaderboard per game, with other people's spoilers hidden. */
 export function GroupFeed({ groupId }: { groupId: string }) {
   const [date, setDate] = useState(todayLocal);
-  const { data, isPending, isError, error } = useQuery(feedQuery(groupId, date));
+  const { data, isPending, isError, error } = useQuery(
+    feedQuery(groupId, date),
+  );
 
   return (
     <section className="flex flex-col gap-4">
@@ -371,13 +502,18 @@ export function GroupFeed({ groupId }: { groupId: string }) {
       ) : isError ? (
         <p className="text-destructive">{errorMessage(error)}</p>
       ) : data.games.length === 0 ? (
-        <p className="text-muted-foreground">This group doesn't track any games. Pick some in Settings.</p>
+        <p className="text-muted-foreground">
+          This group doesn't track any games. Pick some in Settings.
+        </p>
       ) : data.games.every((g) => g.results.length === 0) ? (
         <EmptyDay date={date} games={data.games} />
       ) : (
         // Games with scores first, then the rest; registry order within each.
         [...data.games]
-          .sort((a, b) => Number(b.results.length > 0) - Number(a.results.length > 0))
+          .sort(
+            (a, b) =>
+              Number(b.results.length > 0) - Number(a.results.length > 0),
+          )
           .map((g) => <GameSection key={g.id} groupId={groupId} game={g} />)
       )}
     </section>

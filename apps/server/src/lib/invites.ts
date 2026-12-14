@@ -9,7 +9,10 @@ export function newInviteCode(length = 10) {
 
 export type InviteStatus = "active" | "expired" | "used_up";
 
-export function inviteStatus(i: { expiresAt: Date | null; maxUses: number | null; uses: number }, now = new Date()): InviteStatus {
+export function inviteStatus(
+  i: { expiresAt: Date | null; maxUses: number | null; uses: number },
+  now = new Date(),
+): InviteStatus {
   if (i.expiresAt && i.expiresAt <= now) return "expired";
   if (i.maxUses !== null && i.uses >= i.maxUses) return "used_up";
   return "active";

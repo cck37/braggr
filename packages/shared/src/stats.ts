@@ -27,7 +27,8 @@ export type GameStats = {
 };
 
 const DAY = 86_400_000;
-const dayNumber = (date: string) => Math.round(Date.parse(`${date}T00:00:00Z`) / DAY);
+const dayNumber = (date: string) =>
+  Math.round(Date.parse(`${date}T00:00:00Z`) / DAY);
 
 /**
  * Where a puzzle sits in the game's sequence, so streaks can tell whether two
@@ -35,7 +36,9 @@ const dayNumber = (date: string) => Math.round(Date.parse(`${date}T00:00:00Z`) /
  * day for date-keyed games.
  */
 function sequenceNumber(game: Pick<GameDef, "keyedByDate">, puzzleKey: string) {
-  return game.keyedByDate ? dayNumber(puzzleKey) : Number.parseInt(puzzleKey, 10);
+  return game.keyedByDate
+    ? dayNumber(puzzleKey)
+    : Number.parseInt(puzzleKey, 10);
 }
 
 /**
@@ -46,7 +49,11 @@ function sequenceNumber(game: Pick<GameDef, "keyedByDate">, puzzleKey: string) {
  * The current streak is still alive when the latest puzzle played was a win
  * filed today or yesterday, so it doesn't drop to 0 before you've played today.
  */
-function streaks(game: Pick<GameDef, "keyedByDate">, results: StatsInput[], today: string) {
+function streaks(
+  game: Pick<GameDef, "keyedByDate">,
+  results: StatsInput[],
+  today: string,
+) {
   const byPuzzle = new Map<number, { won: boolean; date: string }>();
   for (const r of results) {
     const n = sequenceNumber(game, r.puzzleKey);
@@ -70,35 +77,51 @@ function streaks(game: Pick<GameDef, "keyedByDate">, results: StatsInput[], toda
   }
 
   const last = puzzles.at(-1)?.[1];
-  const alive = !!last && last.won && dayNumber(last.date) >= dayNumber(today) - 1;
+  const alive =
+    !!last && last.won && dayNumber(last.date) >= dayNumber(today) - 1;
   return { current: alive ? run : 0, best };
 }
 
 function distribution(game: GameDef, wins: number[], losses: number) {
-  const fixedRange = game.maxScore !== undefined || (game.scoring === "GUESSES" && wins.length > 0);
+  const fixedRange =
+    game.maxScore !== undefined ||
+    (game.scoring === "GUESSES" && wins.length > 0);
   if (game.scoring === "TIME" || !fixedRange) return null;
   // Guesses and points start at 1; mistakes and hints can be 0.
   const low = game.unit === "guesses" || game.scoring === "POINTS" ? 1 : 0;
   const high = game.maxScore ?? Math.max(...wins);
   const rows = [];
-  for (let s = low; s <= high; s++) rows.push({ label: String(s), count: wins.filter((w) => w === s).length });
+  for (let s = low; s <= high; s++)
+    rows.push({ label: String(s), count: wins.filter((w) => w === s).length });
   if (game.canFail) rows.push({ label: "X", count: losses });
   return rows;
 }
 
-export function computeStats(game: GameDef, results: StatsInput[], today: string): GameStats {
-  const wins = results.filter((r) => !r.failed && r.score !== null).map((r) => r.score!);
+export function computeStats(
+  game: GameDef,
+  results: StatsInput[],
+  today: string,
+): GameStats {
+  const wins = results
+    .filter((r) => !r.failed && r.score !== null)
+    .map((r) => r.score!);
   const losses = results.length - wins.length;
   const { current, best } = streaks(game, results, today);
   const sum = wins.reduce((a, b) => a + b, 0);
   return {
     played: results.length,
     wins: wins.length,
-    winRate: results.length ? Math.round((wins.length / results.length) * 100) : 0,
+    winRate: results.length
+      ? Math.round((wins.length / results.length) * 100)
+      : 0,
     currentStreak: current,
     bestStreak: best,
     average: wins.length ? Math.round((sum / wins.length) * 10) / 10 : null,
-    best: wins.length ? (game.lowerIsBetter ? Math.min(...wins) : Math.max(...wins)) : null,
+    best: wins.length
+      ? game.lowerIsBetter
+        ? Math.min(...wins)
+        : Math.max(...wins)
+      : null,
     distribution: distribution(game, wins, losses),
   };
 }

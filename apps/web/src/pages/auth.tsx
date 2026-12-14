@@ -3,14 +3,32 @@ import { Link, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { CenteredPage } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { authClient } from "@/lib/auth-client";
 import { safeRedirect, sessionQuery } from "@/lib/queries";
 
-export function AuthPage({ mode, redirect }: { mode: "sign-in" | "sign-up"; redirect?: string }) {
+export function AuthPage({
+  mode,
+  redirect,
+}: {
+  mode: "sign-in" | "sign-up";
+  redirect?: string;
+}) {
   const isSignUp = mode === "sign-up";
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -18,16 +36,24 @@ export function AuthPage({ mode, redirect }: { mode: "sign-in" | "sign-up"; redi
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
-  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
-    setForm((f) => ({ ...f, [k]: e.target.value }));
+  const set =
+    (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
+      setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setPending(true);
     setError(null);
     const { error } = isSignUp
-      ? await authClient.signUp.email({ name: form.name.trim(), email: form.email.trim(), password: form.password })
-      : await authClient.signIn.email({ email: form.email.trim(), password: form.password });
+      ? await authClient.signUp.email({
+          name: form.name.trim(),
+          email: form.email.trim(),
+          password: form.password,
+        })
+      : await authClient.signIn.email({
+          email: form.email.trim(),
+          password: form.password,
+        });
     setPending(false);
     if (error) return setError(error.message ?? "Something went wrong");
     await queryClient.invalidateQueries({ queryKey: sessionQuery.queryKey });
@@ -38,9 +64,13 @@ export function AuthPage({ mode, redirect }: { mode: "sign-in" | "sign-up"; redi
     <CenteredPage>
       <Card>
         <CardHeader>
-          <CardTitle className="text-2xl">{isSignUp ? "Create your account" : "Welcome back"}</CardTitle>
+          <CardTitle className="text-2xl">
+            {isSignUp ? "Create your account" : "Welcome back"}
+          </CardTitle>
           <CardDescription>
-            {isSignUp ? "Then start a group or join one with an invite." : "Sign in to see how your groups did today."}
+            {isSignUp
+              ? "Then start a group or join one with an invite."
+              : "Sign in to see how your groups did today."}
           </CardDescription>
         </CardHeader>
         <form onSubmit={submit}>
@@ -49,12 +79,26 @@ export function AuthPage({ mode, redirect }: { mode: "sign-in" | "sign-up"; redi
               {isSignUp && (
                 <Field>
                   <FieldLabel htmlFor="name">Display name</FieldLabel>
-                  <Input id="name" autoComplete="nickname" required maxLength={40} value={form.name} onChange={set("name")} />
+                  <Input
+                    id="name"
+                    autoComplete="nickname"
+                    required
+                    maxLength={40}
+                    value={form.name}
+                    onChange={set("name")}
+                  />
                 </Field>
               )}
               <Field>
                 <FieldLabel htmlFor="email">Email</FieldLabel>
-                <Input id="email" type="email" autoComplete="email" required value={form.email} onChange={set("email")} />
+                <Input
+                  id="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  value={form.email}
+                  onChange={set("email")}
+                />
               </Field>
               <Field>
                 <FieldLabel htmlFor="password">Password</FieldLabel>

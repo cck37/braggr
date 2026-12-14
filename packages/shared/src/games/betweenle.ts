@@ -17,7 +17,9 @@ import { lines, puzzleNumber } from "./util.ts";
  */
 
 const HEADER = /Betweenle\s+#?\s*([\d,.]+)\s*[-–]\s*([0-5X])\/5/i;
-const GUESS_ROW = /^[⬇⬆🟩⬜️\s-]+$/u;
+// The variation selector (U+FE0F) that follows ⬇️ and ⬆️ sits outside the
+// character class, so it doesn't merge with the character before it.
+const GUESS_ROW = /^(?:[⬇⬆🟩⬜\s-]|\uFE0F)+$/u;
 
 export function parseBetweenle(text: string): ParsedResult | null {
   const m = HEADER.exec(text);

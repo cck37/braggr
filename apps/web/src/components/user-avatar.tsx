@@ -11,7 +11,15 @@ export function initials(name: string) {
   );
 }
 
-export function UserAvatar({ name, image, className }: { name: string; image?: string | null; className?: string }) {
+export function UserAvatar({
+  name,
+  image,
+  className,
+}: {
+  name: string;
+  image?: string | null;
+  className?: string;
+}) {
   return (
     <Avatar className={className}>
       {image && <AvatarImage src={image} alt={name} />}

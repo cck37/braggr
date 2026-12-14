@@ -15,7 +15,10 @@ export type ResultView = {
 export function puzzleLabel(gameId: string, key: string) {
   const game = gamesById.get(gameId);
   if (game?.keyedByDate) {
-    return new Date(`${key}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+    return new Date(`${key}T12:00:00`).toLocaleDateString(undefined, {
+      month: "short",
+      day: "numeric",
+    });
   }
   if (game?.variants) {
     const [num, variant] = key.split("-");
@@ -34,13 +37,28 @@ function detailChips(details: ResultView["details"]) {
   return chips;
 }
 
-export function ResultCard({ result, className, children }: { result: ResultView; className?: string; children?: React.ReactNode }) {
+export function ResultCard({
+  result,
+  className,
+  children,
+}: {
+  result: ResultView;
+  className?: string;
+  children?: React.ReactNode;
+}) {
   const game = gamesById.get(result.gameId);
   return (
-    <div className={cn("flex flex-col gap-2 rounded border-2 bg-card p-3", className)}>
+    <div
+      className={cn(
+        "flex flex-col gap-2 rounded border-2 bg-card p-3",
+        className,
+      )}
+    >
       <div className="flex items-baseline gap-2">
         <span className="font-head">{game?.name ?? result.gameId}</span>
-        <span className="text-sm text-muted-foreground">{puzzleLabel(result.gameId, result.puzzleKey)}</span>
+        <span className="text-sm text-muted-foreground">
+          {puzzleLabel(result.gameId, result.puzzleKey)}
+        </span>
         <span className="ms-auto font-head text-lg">{result.display}</span>
       </div>
       {detailChips(result.details).length > 0 && (
@@ -52,8 +70,14 @@ export function ResultCard({ result, className, children }: { result: ResultView
           ))}
         </div>
       )}
-      {result.details?.rounds && <div className="text-sm">{result.details.rounds}</div>}
-      {result.grid && <pre className="font-sans text-lg leading-tight whitespace-pre-wrap break-all">{result.grid}</pre>}
+      {result.details?.rounds && (
+        <div className="text-sm">{result.details.rounds}</div>
+      )}
+      {result.grid && (
+        <pre className="font-sans text-lg leading-tight whitespace-pre-wrap break-all">
+          {result.grid}
+        </pre>
+      )}
       {children}
     </div>
   );

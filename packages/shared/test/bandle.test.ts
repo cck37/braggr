@@ -18,5 +18,8 @@ test("real share: 3/6, ignores lifetime stats", async () => {
 });
 
 test("X/6 is a loss (assumed format, no real sample yet)", () => {
-  expect(parseBandle("Bandle #1580 X/6\n🟥🟥🟥🟥🟥🟥")).toMatchObject({ score: null, failed: true });
+  expect(parseBandle("Bandle #1580 X/6\n🟥🟥🟥🟥🟥🟥")).toMatchObject({
+    score: null,
+    failed: true,
+  });
 });

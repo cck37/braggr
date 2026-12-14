@@ -3,7 +3,7 @@
 /** Trimmed, non-empty lines. Handles CRLF and non-breaking spaces. */
 export function lines(text: string): string[] {
   return text
-    .replace(/ /g, " ")
+    .replace(/\u00A0/g, " ") // non-breaking spaces
     .split(/\r?\n/)
     .map((l) => l.trim())
     .filter(Boolean);
@@ -17,7 +17,12 @@ export function puzzleNumber(raw: string): string {
 /** "2:20" -> 140, "1:02:03" -> 3723. Null if malformed. */
 export function clockToSeconds(clock: string): number | null {
   const parts = clock.trim().split(":").map(Number);
-  if (parts.length < 2 || parts.length > 3 || parts.some((p) => !Number.isInteger(p) || p < 0)) return null;
+  if (
+    parts.length < 2 ||
+    parts.length > 3 ||
+    parts.some((p) => !Number.isInteger(p) || p < 0)
+  )
+    return null;
   return parts.reduce((total, p) => total * 60 + p, 0);
 }
 

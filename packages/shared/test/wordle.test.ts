@@ -19,7 +19,11 @@ test("real share: 5/6", async () => {
 
 test("hard mode with thousands separator", async () => {
   const r = parseWordle(await fixture("wordle", "synthetic-win-hard"));
-  expect(r).toMatchObject({ puzzleKey: "1234", score: 4, details: { mode: "hard" } });
+  expect(r).toMatchObject({
+    puzzleKey: "1234",
+    score: 4,
+    details: { mode: "hard" },
+  });
 });
 
 test("loss", async () => {

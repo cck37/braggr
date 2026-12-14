@@ -1,7 +1,12 @@
-import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  useSuspenseQuery,
+} from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Check, Copy, MoreHorizontal, Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { GamePicker } from "@/components/game-picker";
 import {
@@ -17,7 +22,13 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -27,16 +38,35 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@/components/ui/native-select";
 import { Spinner } from "@/components/ui/spinner";
 import { UserAvatar } from "@/components/user-avatar";
 import { api, errorMessage, unwrap } from "@/lib/api";
-import { type Group, type Member, type Role, groupQuery, groupsQuery, invitesQuery, sessionQuery } from "@/lib/queries";
+import {
+  type Group,
+  type Member,
+  type Role,
+  groupQuery,
+  groupsQuery,
+  invitesQuery,
+  sessionQuery,
+} from "@/lib/queries";
 
-const roleLabel: Record<Role, string> = { OWNER: "Owner", ADMIN: "Admin", MEMBER: "Member" };
+const roleLabel: Record<Role, string> = {
+  OWNER: "Owner",
+  ADMIN: "Admin",
+  MEMBER: "Member",
+};
 const rank: Record<Role, number> = { MEMBER: 0, ADMIN: 1, OWNER: 2 };
 
-function useGroupMutation<T>(groupId: string, fn: (vars: T) => Promise<unknown>, success?: string) {
+function useGroupMutation<T>(
+  groupId: string,
+  fn: (vars: T) => Promise<unknown>,
+  success?: string,
+) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: fn,
@@ -50,17 +80,23 @@ function useGroupMutation<T>(groupId: string, fn: (vars: T) => Promise<unknown>,
 
 function DetailsCard({ group }: { group: Group }) {
   const canEdit = group.myRole !== "MEMBER";
+  // Starts from the saved values. The parent remounts this card (via `key`)
+  // when those change, so the form never shows stale data.
   const [name, setName] = useState(group.name);
   const [gameIds, setGameIds] = useState(group.gameIds);
-  useEffect(() => {
-    setName(group.name);
-    setGameIds(group.gameIds);
-  }, [group.name, group.gameIds]);
 
-  const dirty = name.trim() !== group.name || [...gameIds].sort().join() !== [...group.gameIds].sort().join();
+  const dirty =
+    name.trim() !== group.name ||
+    [...gameIds].sort().join() !== [...group.gameIds].sort().join();
   const save = useGroupMutation(
     group.id,
-    () => unwrap(api.groups[":id"].$patch({ param: { id: group.id }, json: { name: name.trim(), gameIds } })),
+    () =>
+      unwrap(
+        api.groups[":id"].$patch({
+          param: { id: group.id },
+          json: { name: name.trim(), gameIds },
+        }),
+      ),
     "Saved",
   );
 
@@ -68,7 +104,11 @@ function DetailsCard({ group }: { group: Group }) {
     <Card>
       <CardHeader>
         <CardTitle>Group details</CardTitle>
-        {!canEdit && <CardDescription>Only owners and admins can change these.</CardDescription>}
+        {!canEdit && (
+          <CardDescription>
+            Only owners and admins can change these.
+          </CardDescription>
+        )}
       </CardHeader>
       <CardContent>
         <form
@@ -80,14 +120,31 @@ function DetailsCard({ group }: { group: Group }) {
           <FieldGroup>
             <Field>
               <FieldLabel htmlFor="name">Name</FieldLabel>
-              <Input id="name" required maxLength={50} disabled={!canEdit} value={name} onChange={(e) => setName(e.target.value)} />
+              <Input
+                id="name"
+                required
+                maxLength={50}
+                disabled={!canEdit}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
             </Field>
             <Field>
               <FieldLabel>Games</FieldLabel>
-              <GamePicker value={gameIds} onChange={setGameIds} disabled={!canEdit} />
+              <GamePicker
+                value={gameIds}
+                onChange={setGameIds}
+                disabled={!canEdit}
+              />
             </Field>
             {canEdit && (
-              <Button type="submit" className="self-start" disabled={!dirty || !name.trim() || !gameIds.length || save.isPending}>
+              <Button
+                type="submit"
+                className="self-start"
+                disabled={
+                  !dirty || !name.trim() || !gameIds.length || save.isPending
+                }
+              >
                 {save.isPending && <Spinner />}
                 Save changes
               </Button>
@@ -99,18 +156,39 @@ function DetailsCard({ group }: { group: Group }) {
   );
 }
 
-function MemberRow({ group, member, meId }: { group: Group; member: Member; meId: string }) {
+function MemberRow({
+  group,
+  member,
+  meId,
+}: {
+  group: Group;
+  member: Member;
+  meId: string;
+}) {
   const isMe = member.id === meId;
   const isOwner = group.myRole === "OWNER";
-  const canRemove = !isMe && group.myRole !== "MEMBER" && rank[group.myRole] > rank[member.role];
+  const canRemove =
+    !isMe &&
+    group.myRole !== "MEMBER" &&
+    rank[group.myRole] > rank[member.role];
   const [confirm, setConfirm] = useState<null | "transfer" | "remove">(null);
 
   const setRole = useGroupMutation(group.id, (role: Role) =>
-    unwrap(api.groups[":id"].members[":userId"].$patch({ param: { id: group.id, userId: member.id }, json: { role } })),
+    unwrap(
+      api.groups[":id"].members[":userId"].$patch({
+        param: { id: group.id, userId: member.id },
+        json: { role },
+      }),
+    ),
   );
   const remove = useGroupMutation(
     group.id,
-    () => unwrap(api.groups[":id"].members[":userId"].$delete({ param: { id: group.id, userId: member.id } })),
+    () =>
+      unwrap(
+        api.groups[":id"].members[":userId"].$delete({
+          param: { id: group.id, userId: member.id },
+        }),
+      ),
     `Removed ${member.name}`,
   );
 
@@ -123,26 +201,54 @@ function MemberRow({ group, member, meId }: { group: Group; member: Member; meId
         {member.name}
         {isMe && <span className="text-muted-foreground"> (you)</span>}
       </span>
-      <Badge variant={member.role === "MEMBER" ? "outline" : member.role === "OWNER" ? "default" : "secondary"} className="ms-auto">
+      <Badge
+        variant={
+          member.role === "MEMBER"
+            ? "outline"
+            : member.role === "OWNER"
+              ? "default"
+              : "secondary"
+        }
+        className="ms-auto"
+      >
         {roleLabel[member.role]}
       </Badge>
       {hasActions ? (
         <DropdownMenu>
-          <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label={`Manage ${member.name}`} />}>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={`Manage ${member.name}`}
+              />
+            }
+          >
             <MoreHorizontal />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="min-w-48">
             {isOwner && member.role === "MEMBER" && (
-              <DropdownMenuItem onClick={() => setRole.mutate("ADMIN")}>Make admin</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setRole.mutate("ADMIN")}>
+                Make admin
+              </DropdownMenuItem>
             )}
             {isOwner && member.role === "ADMIN" && (
-              <DropdownMenuItem onClick={() => setRole.mutate("MEMBER")}>Make member</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setRole.mutate("MEMBER")}>
+                Make member
+              </DropdownMenuItem>
             )}
-            {isOwner && <DropdownMenuItem onClick={() => setConfirm("transfer")}>Transfer ownership</DropdownMenuItem>}
+            {isOwner && (
+              <DropdownMenuItem onClick={() => setConfirm("transfer")}>
+                Transfer ownership
+              </DropdownMenuItem>
+            )}
             {canRemove && (
               <>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem variant="destructive" onClick={() => setConfirm("remove")}>
+                <DropdownMenuItem
+                  variant="destructive"
+                  onClick={() => setConfirm("remove")}
+                >
                   Remove from group
                 </DropdownMenuItem>
               </>
@@ -153,11 +259,16 @@ function MemberRow({ group, member, meId }: { group: Group; member: Member; meId
         <span className="size-8" />
       )}
 
-      <AlertDialog open={confirm !== null} onOpenChange={(open) => !open && setConfirm(null)}>
+      <AlertDialog
+        open={confirm !== null}
+        onOpenChange={(open) => !open && setConfirm(null)}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {confirm === "transfer" ? `Make ${member.name} the owner?` : `Remove ${member.name}?`}
+              {confirm === "transfer"
+                ? `Make ${member.name} the owner?`
+                : `Remove ${member.name}?`}
             </AlertDialogTitle>
             <AlertDialogDescription>
               {confirm === "transfer"
@@ -194,7 +305,12 @@ function MembersCard({ group }: { group: Group }) {
       <CardContent>
         <ul className="divide-y-2 divide-border/10">
           {group.members.map((m) => (
-            <MemberRow key={m.id} group={group} member={m} meId={session?.user.id ?? ""} />
+            <MemberRow
+              key={m.id}
+              group={group}
+              member={m}
+              meId={session?.user.id ?? ""}
+            />
           ))}
         </ul>
       </CardContent>
@@ -244,24 +360,40 @@ function InvitesCard({ group }: { group: Group }) {
       unwrap(
         api.groups[":id"].invites.$post({
           param: { id: group.id },
-          json: { expiresInHours: expiryOptions[Number(expiry)]!.hours, maxUses: useOptions[Number(uses)] ?? null },
+          json: {
+            expiresInHours: expiryOptions[Number(expiry)]!.hours,
+            maxUses: useOptions[Number(uses)] ?? null,
+          },
         }),
-      ).then((inv) => navigator.clipboard?.writeText(inviteUrl(inv.code)).catch(() => {})),
+      ).then((inv) =>
+        navigator.clipboard?.writeText(inviteUrl(inv.code)).catch(() => {}),
+      ),
     "Invite created and link copied",
   );
   const revoke = useGroupMutation(
     group.id,
-    (code: string) => unwrap(api.groups[":id"].invites[":code"].$delete({ param: { id: group.id, code } })),
+    (code: string) =>
+      unwrap(
+        api.groups[":id"].invites[":code"].$delete({
+          param: { id: group.id, code },
+        }),
+      ),
     "Invite revoked",
   );
 
-  const statusBadge = { active: "Active", expired: "Expired", used_up: "Used up" } as const;
+  const statusBadge = {
+    active: "Active",
+    expired: "Expired",
+    used_up: "Used up",
+  } as const;
 
   return (
     <Card id="invites">
       <CardHeader>
         <CardTitle>Invites</CardTitle>
-        <CardDescription>Anyone with an active link can join this group.</CardDescription>
+        <CardDescription>
+          Anyone with an active link can join this group.
+        </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-5">
         <form
@@ -273,7 +405,11 @@ function InvitesCard({ group }: { group: Group }) {
         >
           <Field className="w-auto">
             <FieldLabel htmlFor="expiry">Expires after</FieldLabel>
-            <NativeSelect id="expiry" value={expiry} onChange={(e) => setExpiry(e.target.value)}>
+            <NativeSelect
+              id="expiry"
+              value={expiry}
+              onChange={(e) => setExpiry(e.target.value)}
+            >
               {expiryOptions.map((o, i) => (
                 <NativeSelectOption key={o.label} value={String(i)}>
                   {o.label}
@@ -283,7 +419,11 @@ function InvitesCard({ group }: { group: Group }) {
           </Field>
           <Field className="w-auto">
             <FieldLabel htmlFor="uses">Max uses</FieldLabel>
-            <NativeSelect id="uses" value={uses} onChange={(e) => setUses(e.target.value)}>
+            <NativeSelect
+              id="uses"
+              value={uses}
+              onChange={(e) => setUses(e.target.value)}
+            >
               {useOptions.map((n, i) => (
                 <NativeSelectOption key={String(n)} value={String(i)}>
                   {n ?? "No limit"}
@@ -300,16 +440,26 @@ function InvitesCard({ group }: { group: Group }) {
         {invites.length > 0 && (
           <ul className="flex flex-col gap-2">
             {invites.map((inv) => (
-              <li key={inv.code} className="flex flex-wrap items-center gap-2 rounded border-2 bg-muted/40 px-3 py-2 text-sm">
+              <li
+                key={inv.code}
+                className="flex flex-wrap items-center gap-2 rounded border-2 bg-muted/40 px-3 py-2 text-sm"
+              >
                 <code className="font-mono">{inv.code}</code>
-                <Badge variant={inv.status === "active" ? "default" : "outline"}>{statusBadge[inv.status]}</Badge>
+                <Badge
+                  variant={inv.status === "active" ? "default" : "outline"}
+                >
+                  {statusBadge[inv.status]}
+                </Badge>
                 <span className="text-muted-foreground">
                   {inv.uses}
                   {inv.maxUses ? `/${inv.maxUses}` : ""} used
-                  {inv.expiresAt && ` · expires ${new Date(inv.expiresAt).toLocaleDateString()}`}
+                  {inv.expiresAt &&
+                    ` · expires ${new Date(inv.expiresAt).toLocaleDateString()}`}
                 </span>
                 <span className="ms-auto flex gap-2">
-                  {inv.status === "active" && <CopyButton text={inviteUrl(inv.code)} />}
+                  {inv.status === "active" && (
+                    <CopyButton text={inviteUrl(inv.code)} />
+                  )}
                   <Button
                     variant="outline"
                     size="icon-sm"
@@ -338,11 +488,17 @@ function DangerCard({ group }: { group: Group }) {
     mutationFn: () =>
       isOwner
         ? unwrap(api.groups[":id"].$delete({ param: { id: group.id } }))
-        : unwrap(api.groups[":id"].members[":userId"].$delete({ param: { id: group.id, userId: session!.user.id } })),
+        : unwrap(
+            api.groups[":id"].members[":userId"].$delete({
+              param: { id: group.id, userId: session!.user.id },
+            }),
+          ),
     onSuccess: async () => {
       queryClient.removeQueries({ queryKey: ["groups", group.id] });
       await queryClient.invalidateQueries({ queryKey: groupsQuery.queryKey });
-      toast.success(isOwner ? `Deleted ${group.name}` : `You left ${group.name}`);
+      toast.success(
+        isOwner ? `Deleted ${group.name}` : `You left ${group.name}`,
+      );
       navigate({ to: "/" });
     },
     onError: (e) => toast.error(errorMessage(e)),
@@ -365,14 +521,21 @@ function DangerCard({ group }: { group: Group }) {
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>{isOwner ? `Delete ${group.name}?` : `Leave ${group.name}?`}</AlertDialogTitle>
+              <AlertDialogTitle>
+                {isOwner ? `Delete ${group.name}?` : `Leave ${group.name}?`}
+              </AlertDialogTitle>
               <AlertDialogDescription>
-                {isOwner ? "This can't be undone." : "You'll need a new invite to come back."}
+                {isOwner
+                  ? "This can't be undone."
+                  : "You'll need a new invite to come back."}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction variant="destructive" onClick={() => action.mutate()}>
+              <AlertDialogAction
+                variant="destructive"
+                onClick={() => action.mutate()}
+              >
                 {isOwner ? "Delete" : "Leave"}
               </AlertDialogAction>
             </AlertDialogFooter>
@@ -389,12 +552,21 @@ export function GroupSettingsPage({ groupId }: { groupId: string }) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center gap-3">
-        <Button nativeButton={false} variant="ghost" size="icon-sm" aria-label="Back to group" render={<Link to="/g/$groupId" params={{ groupId }} />}>
+        <Button
+          nativeButton={false}
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Back to group"
+          render={<Link to="/g/$groupId" params={{ groupId }} />}
+        >
           <ArrowLeft />
         </Button>
         <h1 className="text-3xl">Settings</h1>
       </div>
-      <DetailsCard group={group} />
+      <DetailsCard
+        key={`${group.name}|${group.gameIds.join()}`}
+        group={group}
+      />
       {group.myRole !== "MEMBER" && <InvitesCard group={group} />}
       <MembersCard group={group} />
       <DangerCard group={group} />

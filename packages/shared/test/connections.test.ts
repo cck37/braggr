@@ -18,7 +18,9 @@ test("real share: perfect game", async () => {
 });
 
 test("mixed rows count as mistakes", async () => {
-  const r = parseConnections(await fixture("connections", "synthetic-2-mistakes"));
+  const r = parseConnections(
+    await fixture("connections", "synthetic-2-mistakes"),
+  );
   expect(r).toMatchObject({ puzzleKey: "1280", score: 2, failed: false });
   expect(formatScore(r!)).toBe("2 mistakes");
 });

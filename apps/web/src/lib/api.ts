@@ -25,11 +25,18 @@ type SuccessBody<R> = R extends { status: infer S; json(): Promise<infer T> }
   : never;
 
 /** Awaits a typed client call; throws ApiError with the server's message on non-2xx. */
-export async function unwrap<R extends AnyResponse>(request: Promise<R>): Promise<SuccessBody<R>> {
+export async function unwrap<R extends AnyResponse>(
+  request: Promise<R>,
+): Promise<SuccessBody<R>> {
   const res = await request;
   if (!res.ok) {
-    const body = (await res.json().catch(() => null)) as { error?: string } | null;
-    throw new ApiError(res.status, body?.error ?? `Request failed (${res.status})`);
+    const body = (await res.json().catch(() => null)) as {
+      error?: string;
+    } | null;
+    throw new ApiError(
+      res.status,
+      body?.error ?? `Request failed (${res.status})`,
+    );
   }
   return (await res.json()) as SuccessBody<R>;
 }

@@ -5,8 +5,19 @@ import { toast } from "sonner";
 import { CenteredPage } from "@/components/app-shell";
 import { GamePicker } from "@/components/game-picker";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
@@ -33,7 +44,8 @@ export function OnboardingPage() {
   const [inviteError, setInviteError] = useState<string | null>(null);
 
   const create = useMutation({
-    mutationFn: () => unwrap(api.groups.$post({ json: { name: name.trim(), gameIds } })),
+    mutationFn: () =>
+      unwrap(api.groups.$post({ json: { name: name.trim(), gameIds } })),
     onSuccess: async (g) => {
       await queryClient.invalidateQueries({ queryKey: groupsQuery.queryKey });
       toast.success(`${g.name} is ready. Invite your crew!`);
@@ -45,7 +57,8 @@ export function OnboardingPage() {
   const join = (e: React.FormEvent) => {
     e.preventDefault();
     const code = parseInvite(invite);
-    if (!code) return setInviteError("That doesn't look like an invite link or code");
+    if (!code)
+      return setInviteError("That doesn't look like an invite link or code");
     navigate({ to: "/join/$code", params: { code } });
   };
 
@@ -53,7 +66,9 @@ export function OnboardingPage() {
     <CenteredPage>
       <Card>
         <CardHeader>
-          <CardTitle className="text-2xl">{isFirst ? "Find your people" : "Another group?"}</CardTitle>
+          <CardTitle className="text-2xl">
+            {isFirst ? "Find your people" : "Another group?"}
+          </CardTitle>
           <CardDescription>
             {isFirst
               ? "Braggr is all about groups. Start one for the people you play with, or join one you've been invited to."
@@ -83,7 +98,12 @@ export function OnboardingPage() {
                 <FieldLabel>Games you play</FieldLabel>
                 <GamePicker value={gameIds} onChange={setGameIds} />
               </Field>
-              <Button type="submit" disabled={create.isPending || !name.trim() || gameIds.length === 0}>
+              <Button
+                type="submit"
+                disabled={
+                  create.isPending || !name.trim() || gameIds.length === 0
+                }
+              >
                 {create.isPending && <Spinner />}
                 Create group
               </Button>
@@ -108,7 +128,11 @@ export function OnboardingPage() {
                       setInviteError(null);
                     }}
                   />
-                  <Button type="submit" variant="secondary" disabled={!invite.trim()}>
+                  <Button
+                    type="submit"
+                    variant="secondary"
+                    disabled={!invite.trim()}
+                  >
                     Join
                   </Button>
                 </div>

@@ -8,8 +8,17 @@ import { db } from "./db.ts";
  */
 export async function seedGames() {
   for (const g of games) {
-    const data = { name: g.name, scoring: g.scoring, lowerIsBetter: g.lowerIsBetter, url: g.url };
-    await db.game.upsert({ where: { id: g.id }, create: { id: g.id, ...data }, update: data });
+    const data = {
+      name: g.name,
+      scoring: g.scoring,
+      lowerIsBetter: g.lowerIsBetter,
+      url: g.url,
+    };
+    await db.game.upsert({
+      where: { id: g.id },
+      create: { id: g.id, ...data },
+      update: data,
+    });
   }
   return games.length;
 }

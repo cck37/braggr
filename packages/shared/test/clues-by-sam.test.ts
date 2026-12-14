@@ -18,7 +18,9 @@ test("real share: brutal, less than 35 minutes", async () => {
 });
 
 test("single-digit days and hours", () => {
-  const r = parseCluesBySam("I solved the daily #CluesBySam, Jan 2nd 2027 (Easy), in less than 1 hour\n🟩🟩🟩🟩");
+  const r = parseCluesBySam(
+    "I solved the daily #CluesBySam, Jan 2nd 2027 (Easy), in less than 1 hour\n🟩🟩🟩🟩",
+  );
   expect(r?.puzzleKey).toBe("2027-01-02");
   expect(formatScore(r!)).toBe("< 1 hr");
 });

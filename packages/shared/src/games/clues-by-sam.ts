@@ -20,7 +20,20 @@ import { emojiRows, lines } from "./util.ts";
 
 const SHARE =
   /solved the daily #CluesBySam,\s*([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})\s*(?:\(([^)]+)\))?,?\s+in\s+(?:less than\s+)?(\d+)\s+(minutes?|hours?)/i;
-const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+const MONTHS = [
+  "jan",
+  "feb",
+  "mar",
+  "apr",
+  "may",
+  "jun",
+  "jul",
+  "aug",
+  "sep",
+  "oct",
+  "nov",
+  "dec",
+];
 const SQUARES = ["🟩", "🟨", "🟡", "🟥", "⬜", "⬛"];
 
 export function parseCluesBySam(text: string): ParsedResult | null {
@@ -29,7 +42,8 @@ export function parseCluesBySam(text: string): ParsedResult | null {
   const month = MONTHS.indexOf(m[1]!.slice(0, 3).toLowerCase()) + 1;
   if (!month) return null;
   const date = `${m[3]}-${String(month).padStart(2, "0")}-${m[2]!.padStart(2, "0")}`;
-  const seconds = Number(m[5]) * (m[6]!.toLowerCase().startsWith("hour") ? 3600 : 60);
+  const seconds =
+    Number(m[5]) * (m[6]!.toLowerCase().startsWith("hour") ? 3600 : 60);
   const rows = emojiRows(lines(text), SQUARES);
   return {
     gameId: "clues-by-sam",
@@ -44,7 +58,9 @@ export function parseCluesBySam(text: string): ParsedResult | null {
 
 /** 2100 -> "< 35 min", 3600 -> "< 1 hr" */
 function formatUpperBound(seconds: number) {
-  return seconds >= 3600 && seconds % 3600 === 0 ? `< ${seconds / 3600} hr` : `< ${Math.round(seconds / 60)} min`;
+  return seconds >= 3600 && seconds % 3600 === 0
+    ? `< ${seconds / 3600} hr`
+    : `< ${Math.round(seconds / 60)} min`;
 }
 
 export const cluesBySam: GameDef = {

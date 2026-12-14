@@ -25,7 +25,10 @@ export function visibleInGroup(groupId: string): Prisma.ResultWhereInput {
 }
 
 /** The puzzles, as "gameId:puzzleKey", that the viewer has posted a result for. */
-export async function puzzlesPlayedBy(viewerId: string, results: Pick<Result, "gameId" | "puzzleKey">[]) {
+export async function puzzlesPlayedBy(
+  viewerId: string,
+  results: Pick<Result, "gameId" | "puzzleKey">[],
+) {
   if (!results.length) return new Set<string>();
   const mine = await db.result.findMany({
     where: {

@@ -3,7 +3,14 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { CenteredPage } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { ApiError, api, errorMessage, unwrap } from "@/lib/api";
 import { groupsQuery, invitePreviewQuery, sessionQuery } from "@/lib/queries";
@@ -15,7 +22,8 @@ export function JoinPage({ code }: { code: string }) {
   const preview = useQuery({ ...invitePreviewQuery(code), retry: false });
 
   const accept = useMutation({
-    mutationFn: () => unwrap(api.invites[":code"].accept.$post({ param: { code } })),
+    mutationFn: () =>
+      unwrap(api.invites[":code"].accept.$post({ param: { code } })),
     onSuccess: async ({ groupId }) => {
       await queryClient.invalidateQueries({ queryKey: groupsQuery.queryKey });
       toast.success(`You're in ${preview.data?.groupName ?? "the group"}!`);
@@ -35,18 +43,25 @@ export function JoinPage({ code }: { code: string }) {
   }
 
   if (preview.isError) {
-    const notFound = preview.error instanceof ApiError && preview.error.status === 404;
+    const notFound =
+      preview.error instanceof ApiError && preview.error.status === 404;
     return (
       <CenteredPage>
         <Card>
           <CardHeader>
-            <CardTitle className="text-2xl">{notFound ? "Invite not found" : "Couldn't load invite"}</CardTitle>
+            <CardTitle className="text-2xl">
+              {notFound ? "Invite not found" : "Couldn't load invite"}
+            </CardTitle>
             <CardDescription>
-              {notFound ? "It may have been revoked. Ask for a fresh link." : errorMessage(preview.error)}
+              {notFound
+                ? "It may have been revoked. Ask for a fresh link."
+                : errorMessage(preview.error)}
             </CardDescription>
           </CardHeader>
           <CardFooter>
-            <Button nativeButton={false} render={<Link to="/" />}>Go home</Button>
+            <Button nativeButton={false} render={<Link to="/" />}>
+              Go home
+            </Button>
           </CardFooter>
         </Card>
       </CenteredPage>
@@ -68,16 +83,31 @@ export function JoinPage({ code }: { code: string }) {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {inv.status === "expired" && !inv.alreadyMember && <p>This invite has expired. Ask for a new link.</p>}
-          {inv.status === "used_up" && !inv.alreadyMember && <p>This invite has been used up. Ask for a new link.</p>}
+          {inv.status === "expired" && !inv.alreadyMember && (
+            <p>This invite has expired. Ask for a new link.</p>
+          )}
+          {inv.status === "used_up" && !inv.alreadyMember && (
+            <p>This invite has been used up. Ask for a new link.</p>
+          )}
           {inv.alreadyMember && <p>You're already a member.</p>}
-          {!session && !unusable && <p>Create an account or sign in to join.</p>}
+          {!session && !unusable && (
+            <p>Create an account or sign in to join.</p>
+          )}
         </CardContent>
         <CardFooter className="mt-2 flex-col items-stretch gap-3">
           {inv.alreadyMember && inv.groupId ? (
-            <Button nativeButton={false} render={<Link to="/g/$groupId" params={{ groupId: inv.groupId }} />}>Open group</Button>
+            <Button
+              nativeButton={false}
+              render={
+                <Link to="/g/$groupId" params={{ groupId: inv.groupId }} />
+              }
+            >
+              Open group
+            </Button>
           ) : unusable ? (
-            <Button nativeButton={false} render={<Link to="/" />}>Go home</Button>
+            <Button nativeButton={false} render={<Link to="/" />}>
+              Go home
+            </Button>
           ) : session ? (
             <Button onClick={() => accept.mutate()} disabled={accept.isPending}>
               {accept.isPending && <Spinner />}
@@ -85,8 +115,17 @@ export function JoinPage({ code }: { code: string }) {
             </Button>
           ) : (
             <>
-              <Button nativeButton={false} render={<Link to="/sign-up" search={{ redirect }} />}>Create account</Button>
-              <Button nativeButton={false} variant="outline" render={<Link to="/sign-in" search={{ redirect }} />}>
+              <Button
+                nativeButton={false}
+                render={<Link to="/sign-up" search={{ redirect }} />}
+              >
+                Create account
+              </Button>
+              <Button
+                nativeButton={false}
+                variant="outline"
+                render={<Link to="/sign-in" search={{ redirect }} />}
+              >
                 I have an account
               </Button>
             </>

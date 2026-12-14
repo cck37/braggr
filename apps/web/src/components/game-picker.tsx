@@ -28,7 +28,11 @@ export function GamePicker({
               disabled && "cursor-not-allowed opacity-60",
             )}
           >
-            <Checkbox checked={checked} disabled={disabled} onCheckedChange={(on) => toggle(g.id, on)} />
+            <Checkbox
+              checked={checked}
+              disabled={disabled}
+              onCheckedChange={(on) => toggle(g.id, on)}
+            />
             {g.name}
           </label>
         );

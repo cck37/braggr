@@ -18,7 +18,9 @@ test("real share: 3 of 5 points", async () => {
 });
 
 test("0 points is a loss", () => {
-  const r = parseBetweenle("Betweenle 1369 - 0/5:\n\n⬇️⬆️⬇️⬇️⬇️ - ⬇️⬇️⬇️ - ⬆️⬇️⬇️ - ⬆️⬇️ - ⬇️");
+  const r = parseBetweenle(
+    "Betweenle 1369 - 0/5:\n\n⬇️⬆️⬇️⬇️⬇️ - ⬇️⬇️⬇️ - ⬆️⬇️⬇️ - ⬆️⬇️ - ⬇️",
+  );
   expect(r?.failed).toBe(true);
   expect(formatScore(r!)).toBe("X/5");
 });

@@ -8,6 +8,8 @@ export default defineConfig({
   },
   datasource: {
     // Placeholder lets `prisma generate` run in the Docker build without a database.
-    url: process.env.DATABASE_URL ?? "postgresql://placeholder:placeholder@localhost:5432/placeholder",
+    url:
+      process.env.DATABASE_URL ??
+      "postgresql://placeholder:placeholder@localhost:5432/placeholder",
   },
 });

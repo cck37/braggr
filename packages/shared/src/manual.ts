@@ -13,7 +13,8 @@ export interface ManualEntry {
   failed: boolean;
 }
 
-export type ManualResult = { ok: true; result: ParsedResult } | { ok: false; error: string };
+export type ManualResult =
+  { ok: true; result: ParsedResult } | { ok: false; error: string };
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const NUMBER = /^\d{1,6}$/;
@@ -28,14 +29,16 @@ export function buildManualResult(e: ManualEntry): ManualResult {
 
   const puzzle = e.puzzle.trim().replace(/^#/, "");
   if (game.keyedByDate) {
-    if (!DATE.test(puzzle) || Number.isNaN(Date.parse(puzzle))) return { ok: false, error: "Pick the puzzle date" };
+    if (!DATE.test(puzzle) || Number.isNaN(Date.parse(puzzle)))
+      return { ok: false, error: "Pick the puzzle date" };
   } else if (!NUMBER.test(puzzle)) {
     return { ok: false, error: "Puzzle number should be digits only" };
   }
 
   let puzzleKey = puzzle;
   if (game.variants) {
-    if (!e.variant || !game.variants.includes(e.variant)) return { ok: false, error: "Pick a difficulty" };
+    if (!e.variant || !game.variants.includes(e.variant))
+      return { ok: false, error: "Pick a difficulty" };
     puzzleKey = `${puzzle}-${e.variant}`;
   }
 
@@ -43,10 +46,19 @@ export function buildManualResult(e: ManualEntry): ManualResult {
   if (!failed) {
     const min = game.unit === "guesses" ? 1 : game.scoring === "TIME" ? 1 : 0;
     if (e.score === null || !Number.isInteger(e.score) || e.score < min) {
-      return { ok: false, error: game.scoring === "TIME" ? "Enter your time" : `Enter your ${game.unit}` };
+      return {
+        ok: false,
+        error:
+          game.scoring === "TIME"
+            ? "Enter your time"
+            : `Enter your ${game.unit}`,
+      };
     }
     if (game.maxScore !== undefined && e.score > game.maxScore) {
-      return { ok: false, error: `${game.name} allows at most ${game.maxScore} ${game.unit}` };
+      return {
+        ok: false,
+        error: `${game.name} allows at most ${game.maxScore} ${game.unit}`,
+      };
     }
   }
 

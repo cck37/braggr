@@ -25,7 +25,11 @@ export function me(c: Context<AppEnv>) {
 /** JSON body validation with a single readable error message. */
 export const json = <T extends ZodType>(schema: T) =>
   zValidator("json", schema, (r, c) => {
-    if (!r.success) return c.json({ error: r.error.issues[0]?.message ?? "Invalid input" }, 400);
+    if (!r.success)
+      return c.json(
+        { error: r.error.issues[0]?.message ?? "Invalid input" },
+        400,
+      );
   });
 
 const rank: Record<Role, number> = { MEMBER: 0, ADMIN: 1, OWNER: 2 };
@@ -38,9 +42,18 @@ export function outranks(a: Role, b: Role) {
  * Loads the caller's membership in a group. Non-members get 404, not 403,
  * so group ids can't be probed for existence.
  */
-export async function membershipOr404(userId: string, groupId: string, min: Role = "MEMBER") {
-  const m = await db.membership.findUnique({ where: { userId_groupId: { userId, groupId } } });
+export async function membershipOr404(
+  userId: string,
+  groupId: string,
+  min: Role = "MEMBER",
+) {
+  const m = await db.membership.findUnique({
+    where: { userId_groupId: { userId, groupId } },
+  });
   if (!m) throw new HTTPException(404, { message: "Group not found" });
-  if (rank[m.role] < rank[min]) throw new HTTPException(403, { message: `Only a group ${min.toLowerCase()} can do that` });
+  if (rank[m.role] < rank[min])
+    throw new HTTPException(403, {
+      message: `Only a group ${min.toLowerCase()} can do that`,
+    });
   return m;
 }

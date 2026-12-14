@@ -57,7 +57,11 @@ export const results = new Hono<AppEnv>()
     let parsed: ParsedResult;
     if (input.source === "PASTE") {
       const r = parseShareText(input.text);
-      if (!r) throw new HTTPException(422, { message: "We couldn't recognize that share text. Try entering it manually." });
+      if (!r)
+        throw new HTTPException(422, {
+          message:
+            "We couldn't recognize that share text. Try entering it manually.",
+        });
       parsed = r;
     } else {
       const r = buildManualResult(input);
@@ -68,9 +72,14 @@ export const results = new Hono<AppEnv>()
     const game = gamesById.get(parsed.gameId)!;
     // Date-keyed games (the Mini) carry their own date. Others use the day the
     // player picked, which defaults to their today.
-    const playedOn = input.playedOn ? new Date(`${input.playedOn}T00:00:00Z`) : today;
-    if (playedOn > today) throw new HTTPException(400, { message: "That date is in the future" });
-    const puzzleDate = game.keyedByDate ? new Date(`${parsed.puzzleKey}T00:00:00Z`) : playedOn;
+    const playedOn = input.playedOn
+      ? new Date(`${input.playedOn}T00:00:00Z`)
+      : today;
+    if (playedOn > today)
+      throw new HTTPException(400, { message: "That date is in the future" });
+    const puzzleDate = game.keyedByDate
+      ? new Date(`${parsed.puzzleKey}T00:00:00Z`)
+      : playedOn;
 
     try {
       const result = await db.result.create({
@@ -89,34 +98,48 @@ export const results = new Hono<AppEnv>()
         },
       });
       const groups = await db.group.findMany({
-        where: { memberships: { some: { userId: user.id } }, games: { some: { gameId: parsed.gameId } } },
+        where: {
+          memberships: { some: { userId: user.id } },
+          games: { some: { gameId: parsed.gameId } },
+        },
         select: { id: true, name: true },
         orderBy: { name: "asc" },
       });
       return c.json({ result: toResultDto(result), groups }, 201);
     } catch (e) {
-      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
-        throw new HTTPException(409, { message: `You already posted ${game.name} ${describeKey(parsed.puzzleKey, game.keyedByDate)}` });
+      if (
+        e instanceof Prisma.PrismaClientKnownRequestError &&
+        e.code === "P2002"
+      ) {
+        throw new HTTPException(409, {
+          message: `You already posted ${game.name} ${describeKey(parsed.puzzleKey, game.keyedByDate)}`,
+        });
       }
       throw e;
     }
   })
 
   // My results for one day (the post dialog and group page show "today").
-  .get("/mine", zValidator("query", z.object({ date: localDate })), async (c) => {
-    const user = me(c);
-    const { date } = c.req.valid("query");
-    const rows = await db.result.findMany({
-      where: { userId: user.id, puzzleDate: new Date(`${date}T00:00:00Z`) },
-      orderBy: { createdAt: "asc" },
-    });
-    return c.json(rows.map(toResultDto));
-  })
+  .get(
+    "/mine",
+    zValidator("query", z.object({ date: localDate })),
+    async (c) => {
+      const user = me(c);
+      const { date } = c.req.valid("query");
+      const rows = await db.result.findMany({
+        where: { userId: user.id, puzzleDate: new Date(`${date}T00:00:00Z`) },
+        orderBy: { createdAt: "asc" },
+      });
+      return c.json(rows.map(toResultDto));
+    },
+  )
 
   // Delete one of my results (to fix a mistake and post again).
   .delete("/:id", async (c) => {
     const user = me(c);
-    const { count } = await db.result.deleteMany({ where: { id: c.req.param("id"), userId: user.id } });
+    const { count } = await db.result.deleteMany({
+      where: { id: c.req.param("id"), userId: user.id },
+    });
     if (!count) throw new HTTPException(404, { message: "Result not found" });
     return c.json({ ok: true });
   });

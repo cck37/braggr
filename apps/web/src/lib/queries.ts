@@ -13,7 +13,8 @@ export const groupsQuery = queryOptions({
   queryFn: () => unwrap(api.groups.$get()),
 });
 
-const fetchGroup = (id: string) => unwrap(api.groups[":id"].$get({ param: { id } }));
+const fetchGroup = (id: string) =>
+  unwrap(api.groups[":id"].$get({ param: { id } }));
 
 export const groupQuery = (id: string) =>
   queryOptions({
@@ -49,7 +50,9 @@ export function safeRedirect(path: string | undefined) {
 }
 
 const fetchFeed = (groupId: string, date: string) =>
-  unwrap(api.groups[":groupId"].feed.$get({ param: { groupId }, query: { date } }));
+  unwrap(
+    api.groups[":groupId"].feed.$get({ param: { groupId }, query: { date } }),
+  );
 
 /** One day of a group's results. Under ["results"], so posting refreshes it. */
 export const feedQuery = (groupId: string, date: string) =>
@@ -63,18 +66,33 @@ export type Feed = Awaited<ReturnType<typeof fetchFeed>>;
 export type FeedGame = Feed["games"][number];
 export type FeedResult = FeedGame["results"][number];
 
-const fetchMyStats = (date: string) => unwrap(api.stats.me.$get({ query: { date } }));
+const fetchMyStats = (date: string) =>
+  unwrap(api.stats.me.$get({ query: { date } }));
 const fetchMemberStats = (groupId: string, userId: string, date: string) =>
-  unwrap(api.stats.groups[":groupId"].members[":userId"].$get({ param: { groupId, userId }, query: { date } }));
+  unwrap(
+    api.stats.groups[":groupId"].members[":userId"].$get({
+      param: { groupId, userId },
+      query: { date },
+    }),
+  );
 
 /** Under ["results"], so posting or deleting a score refreshes stats too. */
 export const myStatsQuery = (date: string) =>
-  queryOptions({ queryKey: ["results", "stats", "me", date], queryFn: () => fetchMyStats(date) });
+  queryOptions({
+    queryKey: ["results", "stats", "me", date],
+    queryFn: () => fetchMyStats(date),
+  });
 
-export const memberStatsQuery = (groupId: string, userId: string, date: string) =>
+export const memberStatsQuery = (
+  groupId: string,
+  userId: string,
+  date: string,
+) =>
   queryOptions({
     queryKey: ["results", "stats", groupId, userId, date],
     queryFn: () => fetchMemberStats(groupId, userId, date),
   });
 
-export type GameStatsView = Awaited<ReturnType<typeof fetchMyStats>>["games"][number];
+export type GameStatsView = Awaited<
+  ReturnType<typeof fetchMyStats>
+>["games"][number];

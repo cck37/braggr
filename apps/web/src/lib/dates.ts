@@ -17,5 +17,9 @@ export function shiftDate(date: string, days: number) {
 export function dayLabel(date: string, today = todayLocal()) {
   if (date === today) return "Today";
   if (date === shiftDate(today, -1)) return "Yesterday";
-  return new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+  return new Date(`${date}T12:00:00`).toLocaleDateString(undefined, {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  });
 }

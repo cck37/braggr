@@ -1,10 +1,21 @@
-import { createGroupSchema, createInviteSchema, setRoleSchema, updateGroupSchema } from "@braggr/shared";
+import {
+  createGroupSchema,
+  createInviteSchema,
+  setRoleSchema,
+  updateGroupSchema,
+} from "@braggr/shared";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { db } from "../lib/db.ts";
 import type { AppEnv } from "../lib/env.ts";
 import { newInviteCode, inviteStatus } from "../lib/invites.ts";
-import { json, me, membershipOr404, outranks, session } from "../lib/middleware.ts";
+import {
+  json,
+  me,
+  membershipOr404,
+  outranks,
+  session,
+} from "../lib/middleware.ts";
 
 export const groups = new Hono<AppEnv>()
   .use(session)
@@ -69,7 +80,11 @@ export const groups = new Hono<AppEnv>()
       createdAt: group.createdAt,
       myRole: mine.role,
       gameIds: group.games.map((g) => g.gameId),
-      members: group.memberships.map((m) => ({ ...m.user, role: m.role, joinedAt: m.joinedAt })),
+      members: group.memberships.map((m) => ({
+        ...m.user,
+        role: m.role,
+        joinedAt: m.joinedAt,
+      })),
     });
   })
 
@@ -82,7 +97,9 @@ export const groups = new Hono<AppEnv>()
       if (name) await tx.group.update({ where: { id }, data: { name } });
       if (gameIds) {
         await tx.groupGame.deleteMany({ where: { groupId: id } });
-        await tx.groupGame.createMany({ data: gameIds.map((gameId) => ({ groupId: id, gameId })) });
+        await tx.groupGame.createMany({
+          data: gameIds.map((gameId) => ({ groupId: id, gameId })),
+        });
       }
     });
     return c.json({ ok: true });
@@ -101,15 +118,26 @@ export const groups = new Hono<AppEnv>()
     const user = me(c);
     const { id, userId } = c.req.param();
     await membershipOr404(user.id, id, "OWNER");
-    if (userId === user.id) throw new HTTPException(400, { message: "You can't change your own role" });
-    const target = await db.membership.findUnique({ where: { userId_groupId: { userId, groupId: id } } });
+    if (userId === user.id)
+      throw new HTTPException(400, {
+        message: "You can't change your own role",
+      });
+    const target = await db.membership.findUnique({
+      where: { userId_groupId: { userId, groupId: id } },
+    });
     if (!target) throw new HTTPException(404, { message: "Member not found" });
 
     const { role } = c.req.valid("json");
     await db.$transaction(async (tx) => {
-      await tx.membership.update({ where: { userId_groupId: { userId, groupId: id } }, data: { role } });
+      await tx.membership.update({
+        where: { userId_groupId: { userId, groupId: id } },
+        data: { role },
+      });
       if (role === "OWNER") {
-        await tx.membership.update({ where: { userId_groupId: { userId: user.id, groupId: id } }, data: { role: "ADMIN" } });
+        await tx.membership.update({
+          where: { userId_groupId: { userId: user.id, groupId: id } },
+          data: { role: "ADMIN" },
+        });
       }
     });
     return c.json({ ok: true });
@@ -123,16 +151,25 @@ export const groups = new Hono<AppEnv>()
 
     if (userId === user.id) {
       if (mine.role === "OWNER") {
-        throw new HTTPException(400, { message: "Transfer ownership or delete the group before leaving" });
+        throw new HTTPException(400, {
+          message: "Transfer ownership or delete the group before leaving",
+        });
       }
     } else {
-      const target = await db.membership.findUnique({ where: { userId_groupId: { userId, groupId: id } } });
-      if (!target) throw new HTTPException(404, { message: "Member not found" });
+      const target = await db.membership.findUnique({
+        where: { userId_groupId: { userId, groupId: id } },
+      });
+      if (!target)
+        throw new HTTPException(404, { message: "Member not found" });
       if (!outranks(mine.role, target.role) || mine.role === "MEMBER") {
-        throw new HTTPException(403, { message: "You can't remove this member" });
+        throw new HTTPException(403, {
+          message: "You can't remove this member",
+        });
       }
     }
-    await db.membership.delete({ where: { userId_groupId: { userId, groupId: id } } });
+    await db.membership.delete({
+      where: { userId_groupId: { userId, groupId: id } },
+    });
     return c.json({ ok: true });
   })
 
@@ -169,17 +206,28 @@ export const groups = new Hono<AppEnv>()
         groupId: id,
         createdById: user.id,
         maxUses,
-        expiresAt: expiresInHours ? new Date(Date.now() + expiresInHours * 3_600_000) : null,
+        expiresAt: expiresInHours
+          ? new Date(Date.now() + expiresInHours * 3_600_000)
+          : null,
       },
     });
-    return c.json({ code: invite.code, expiresAt: invite.expiresAt, maxUses: invite.maxUses }, 201);
+    return c.json(
+      {
+        code: invite.code,
+        expiresAt: invite.expiresAt,
+        maxUses: invite.maxUses,
+      },
+      201,
+    );
   })
 
   .delete("/:id/invites/:code", async (c) => {
     const user = me(c);
     const { id, code } = c.req.param();
     await membershipOr404(user.id, id, "ADMIN");
-    const { count } = await db.invite.deleteMany({ where: { code, groupId: id } });
+    const { count } = await db.invite.deleteMany({
+      where: { code, groupId: id },
+    });
     if (!count) throw new HTTPException(404, { message: "Invite not found" });
     return c.json({ ok: true });
   });

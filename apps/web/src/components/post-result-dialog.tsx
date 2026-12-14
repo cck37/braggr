@@ -25,9 +25,18 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@/components/ui/native-select";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { api, errorMessage, unwrap } from "@/lib/api";
@@ -51,18 +60,28 @@ function Preview({ result }: { result: ParsedResult }) {
       <ResultCard result={{ ...result, display: formatScore(result) }} />
       {targets.length ? (
         <p className="text-sm text-muted-foreground">
-          Posts to <span className="font-medium text-foreground">{targets.map((g) => g.name).join(", ")}</span>
+          Posts to{" "}
+          <span className="font-medium text-foreground">
+            {targets.map((g) => g.name).join(", ")}
+          </span>
         </p>
       ) : (
         <p className="text-sm text-destructive">
-          None of your groups track {game.name}, so no one will see this yet. Add it in a group's settings.
+          None of your groups track {game.name}, so no one will see this yet.
+          Add it in a group's settings.
         </p>
       )}
     </div>
   );
 }
 
-function PasteForm({ text, setText }: { text: string; setText: (t: string) => void }) {
+function PasteForm({
+  text,
+  setText,
+}: {
+  text: string;
+  setText: (t: string) => void;
+}) {
   const canReadClipboard = typeof navigator.clipboard?.readText === "function";
   return (
     <Field>
@@ -77,7 +96,9 @@ function PasteForm({ text, setText }: { text: string; setText: (t: string) => vo
               try {
                 setText(await navigator.clipboard.readText());
               } catch {
-                toast.error("Couldn't read the clipboard. Paste with Ctrl+V or long-press instead.");
+                toast.error(
+                  "Couldn't read the clipboard. Paste with Ctrl+V or long-press instead.",
+                );
               }
             }}
           >
@@ -93,7 +114,9 @@ function PasteForm({ text, setText }: { text: string; setText: (t: string) => vo
         value={text}
         onChange={(e) => setText(e.target.value)}
       />
-      <FieldDescription>Tap Share in the game, then paste here.</FieldDescription>
+      <FieldDescription>
+        Tap Share in the game, then paste here.
+      </FieldDescription>
     </Field>
   );
 }
@@ -103,7 +126,13 @@ function PasteForm({ text, setText }: { text: string; setText: (t: string) => vo
  * posting a puzzle you played before. Date-keyed games (the Mini) skip it:
  * their puzzle date already is the day.
  */
-function PlayedOnField({ value, setValue }: { value: string; setValue: (d: string) => void }) {
+function PlayedOnField({
+  value,
+  setValue,
+}: {
+  value: string;
+  setValue: (d: string) => void;
+}) {
   const today = todayLocal();
   return (
     <Field>
@@ -116,23 +145,41 @@ function PlayedOnField({ value, setValue }: { value: string; setValue: (d: strin
         onChange={(e) => setValue(e.target.value || today)}
         className="w-auto"
       />
-      {value !== today && <FieldDescription>This score goes into that day's leaderboard.</FieldDescription>}
+      {value !== today && (
+        <FieldDescription>
+          This score goes into that day's leaderboard.
+        </FieldDescription>
+      )}
     </Field>
   );
 }
 
-type ManualState = { gameId: string; puzzle: string; variant: string; score: string; failed: boolean };
+type ManualState = {
+  gameId: string;
+  puzzle: string;
+  variant: string;
+  score: string;
+  failed: boolean;
+};
 
 function scoreFromInput(game: GameDef, raw: string): number | null {
   const s = raw.trim();
   if (!s) return null;
-  if (game.scoring === "TIME") return s.includes(":") ? clockToSeconds(s) : null;
+  if (game.scoring === "TIME")
+    return s.includes(":") ? clockToSeconds(s) : null;
   return /^\d+$/.test(s) ? Number(s) : null;
 }
 
-function ManualForm({ state, setState }: { state: ManualState; setState: (s: ManualState) => void }) {
+function ManualForm({
+  state,
+  setState,
+}: {
+  state: ManualState;
+  setState: (s: ManualState) => void;
+}) {
   const game = gamesById.get(state.gameId)!;
-  const set = <K extends keyof ManualState>(k: K, v: ManualState[K]) => setState({ ...state, [k]: v });
+  const set = <K extends keyof ManualState>(k: K, v: ManualState[K]) =>
+    setState({ ...state, [k]: v });
 
   return (
     <FieldGroup>
@@ -162,7 +209,9 @@ function ManualForm({ state, setState }: { state: ManualState; setState: (s: Man
       </Field>
       <div className="flex gap-3">
         <Field>
-          <FieldLabel htmlFor="puzzle">{game.keyedByDate ? "Puzzle date" : "Puzzle #"}</FieldLabel>
+          <FieldLabel htmlFor="puzzle">
+            {game.keyedByDate ? "Puzzle date" : "Puzzle #"}
+          </FieldLabel>
           <Input
             id="puzzle"
             type={game.keyedByDate ? "date" : "text"}
@@ -175,7 +224,12 @@ function ManualForm({ state, setState }: { state: ManualState; setState: (s: Man
         {game.variants && (
           <Field>
             <FieldLabel htmlFor="variant">Difficulty</FieldLabel>
-            <NativeSelect id="variant" className="w-full" value={state.variant} onChange={(e) => set("variant", e.target.value)}>
+            <NativeSelect
+              id="variant"
+              className="w-full"
+              value={state.variant}
+              onChange={(e) => set("variant", e.target.value)}
+            >
               {game.variants.map((v) => (
                 <NativeSelectOption key={v} value={v}>
                   {v[0]!.toUpperCase() + v.slice(1)}
@@ -187,21 +241,34 @@ function ManualForm({ state, setState }: { state: ManualState; setState: (s: Man
       </div>
       <Field>
         <FieldLabel htmlFor="score">
-          {game.scoring === "TIME" ? "Time" : game.unit[0]!.toUpperCase() + game.unit.slice(1)}
+          {game.scoring === "TIME"
+            ? "Time"
+            : game.unit[0]!.toUpperCase() + game.unit.slice(1)}
         </FieldLabel>
         <Input
           id="score"
           inputMode={game.scoring === "TIME" ? "text" : "numeric"}
-          placeholder={game.scoring === "TIME" ? "2:20" : game.maxScore ? `${game.unit === "guesses" ? 1 : 0}–${game.maxScore}` : ""}
+          placeholder={
+            game.scoring === "TIME"
+              ? "2:20"
+              : game.maxScore
+                ? `${game.unit === "guesses" ? 1 : 0}–${game.maxScore}`
+                : ""
+          }
           disabled={state.failed}
           value={state.score}
           onChange={(e) => set("score", e.target.value)}
         />
-        {game.scoring === "TIME" && <FieldDescription>Minutes and seconds, like 2:20</FieldDescription>}
+        {game.scoring === "TIME" && (
+          <FieldDescription>Minutes and seconds, like 2:20</FieldDescription>
+        )}
       </Field>
       {game.canFail && (
         <label className="flex items-center gap-2 text-sm">
-          <Checkbox checked={state.failed} onCheckedChange={(on) => set("failed", on)} />
+          <Checkbox
+            checked={state.failed}
+            onCheckedChange={(on) => set("failed", on)}
+          />
           I didn't solve it
         </label>
       )}
@@ -228,7 +295,13 @@ export function PostResultDialog({
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<Mode>("paste");
   const [text, setText] = useState("");
-  const [manual, setManual] = useState<ManualState>({ gameId, puzzle: "", variant: "", score: "", failed: false });
+  const [manual, setManual] = useState<ManualState>({
+    gameId,
+    puzzle: "",
+    variant: "",
+    score: "",
+    failed: false,
+  });
   const [playedOn, setPlayedOn] = useState(todayLocal);
 
   const parsed = text.trim() ? parseShareText(text) : null;
@@ -249,11 +322,18 @@ export function PostResultDialog({
   };
 
   const submit = useMutation({
-    mutationFn: (body: SubmitResultInput) => unwrap(api.results.$post({ json: body })),
+    mutationFn: (body: SubmitResultInput) =>
+      unwrap(api.results.$post({ json: body })),
     onSuccess: async ({ result, groups }) => {
       await queryClient.invalidateQueries({ queryKey: ["results"] });
-      if (groups.length) toast.success(`${result.gameName} ${result.display} posted to ${groups.map((g) => g.name).join(", ")}`);
-      else toast.warning(`${result.gameName} saved, but none of your groups track it yet`);
+      if (groups.length)
+        toast.success(
+          `${result.gameName} ${result.display} posted to ${groups.map((g) => g.name).join(", ")}`,
+        );
+      else
+        toast.warning(
+          `${result.gameName} saved, but none of your groups track it yet`,
+        );
       setOpen(false);
       reset();
     },
@@ -263,7 +343,8 @@ export function PostResultDialog({
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const localDate = todayLocal();
-    if (mode === "paste") submit.mutate({ source: "PASTE", text, localDate, playedOn });
+    if (mode === "paste")
+      submit.mutate({ source: "PASTE", text, localDate, playedOn });
     else
       submit.mutate({
         source: "MANUAL",
@@ -291,7 +372,9 @@ export function PostResultDialog({
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Post a score</DialogTitle>
-          <DialogDescription>It shows up in every group you're in that plays that game.</DialogDescription>
+          <DialogDescription>
+            It shows up in every group you're in that plays that game.
+          </DialogDescription>
         </DialogHeader>
 
         <div className="flex gap-2" role="tablist">
@@ -310,7 +393,11 @@ export function PostResultDialog({
           ))}
         </div>
 
-        <form id="post-result" onSubmit={onSubmit} className="flex flex-col gap-4">
+        <form
+          id="post-result"
+          onSubmit={onSubmit}
+          className="flex flex-col gap-4"
+        >
           {mode === "paste" ? (
             <>
               <PasteForm text={text} setText={setText} />
@@ -321,7 +408,11 @@ export function PostResultDialog({
               {text.trim() && !parsed && (
                 <FieldError>
                   We don't recognize this share text.{" "}
-                  <button type="button" className="cursor-pointer underline" onClick={() => setMode("manual")}>
+                  <button
+                    type="button"
+                    className="cursor-pointer underline"
+                    onClick={() => setMode("manual")}
+                  >
                     Enter it manually
                   </button>
                 </FieldError>
@@ -330,18 +421,27 @@ export function PostResultDialog({
           ) : (
             <>
               <ManualForm state={manual} setState={setManual} />
-              {!manualGame.keyedByDate && <PlayedOnField value={playedOn} setValue={setPlayedOn} />}
+              {!manualGame.keyedByDate && (
+                <PlayedOnField value={playedOn} setValue={setPlayedOn} />
+              )}
               {manualBuilt.ok ? (
                 <Preview result={manualBuilt.result} />
               ) : (
-                (manual.puzzle || manual.score) && <FieldError>{manualBuilt.error}</FieldError>
+                (manual.puzzle || manual.score) && (
+                  <FieldError>{manualBuilt.error}</FieldError>
+                )
               )}
             </>
           )}
         </form>
 
         <DialogFooter>
-          <Button type="submit" form="post-result" disabled={!canSubmit || submit.isPending} className={cn("w-full sm:w-auto")}>
+          <Button
+            type="submit"
+            form="post-result"
+            disabled={!canSubmit || submit.isPending}
+            className={cn("w-full sm:w-auto")}
+          >
             {submit.isPending && <Spinner />}
             Post
           </Button>

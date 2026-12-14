@@ -40,7 +40,9 @@ export function parseShareText(text: string): ParsedResult | null {
   return null;
 }
 
-export function formatScore(r: Pick<ParsedResult, "gameId" | "score" | "maxScore" | "failed">): string {
+export function formatScore(
+  r: Pick<ParsedResult, "gameId" | "score" | "maxScore" | "failed">,
+): string {
   return gamesById.get(r.gameId)?.format(r) ?? String(r.score ?? "");
 }
 

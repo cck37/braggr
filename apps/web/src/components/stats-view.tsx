@@ -9,7 +9,9 @@ type Stats = GameStatsView["stats"];
 function formatValue(gameId: string, value: number) {
   const game = gamesById.get(gameId);
   if (game?.scoring === "TIME") {
-    return game.unit === "minutes" ? `${Math.round(value / 60)} min` : secondsToClock(Math.round(value));
+    return game.unit === "minutes"
+      ? `${Math.round(value / 60)} min`
+      : secondsToClock(Math.round(value));
   }
   return Number.isInteger(value) ? String(value) : value.toFixed(1);
 }
@@ -29,7 +31,15 @@ function Tile({ label, value }: { label: string; value: string | number }) {
  * bar is labeled with its count, and hovering or focusing a row shows the
  * count and share in words.
  */
-function Distribution({ rows, unit, played }: { rows: NonNullable<Stats["distribution"]>; unit: string; played: number }) {
+function Distribution({
+  rows,
+  unit,
+  played,
+}: {
+  rows: NonNullable<Stats["distribution"]>;
+  unit: string;
+  played: number;
+}) {
   const [active, setActive] = useState<string | null>(null);
   const max = Math.max(1, ...rows.map((r) => r.count));
   const describe = (r: (typeof rows)[number]) => {
@@ -40,7 +50,9 @@ function Distribution({ rows, unit, played }: { rows: NonNullable<Stats["distrib
 
   return (
     <div className="flex flex-col gap-1.5">
-      <h3 className="text-sm text-muted-foreground">Score distribution ({unit})</h3>
+      <h3 className="text-sm text-muted-foreground">
+        Score distribution ({unit})
+      </h3>
       <ul className="flex flex-col gap-0.5">
         {rows.map((r) => (
           <li
@@ -90,19 +102,37 @@ export function GameStatsCard({ game }: { game: GameStatsView }) {
       <CardContent className="flex flex-col gap-4">
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           <Tile label="Played" value={stats.played} />
-          {def?.canFail ? <Tile label="Win %" value={stats.winRate} /> : <Tile label="Solved" value={stats.wins} />}
+          {def?.canFail ? (
+            <Tile label="Win %" value={stats.winRate} />
+          ) : (
+            <Tile label="Solved" value={stats.wins} />
+          )}
           <Tile label="Current streak" value={stats.currentStreak} />
           <Tile label="Best streak" value={stats.bestStreak} />
         </div>
         {stats.average !== null && stats.best !== null && (
           <p className="text-sm">
-            Average <span className="font-head">{formatValue(game.id, stats.average)}</span>
+            Average{" "}
+            <span className="font-head">
+              {formatValue(game.id, stats.average)}
+            </span>
             {" · "}
-            Best <span className="font-head">{formatValue(game.id, stats.best)}</span>{" "}
-            {game.scoring !== "TIME" && <span className="text-muted-foreground">({game.unit})</span>}
+            Best{" "}
+            <span className="font-head">
+              {formatValue(game.id, stats.best)}
+            </span>{" "}
+            {game.scoring !== "TIME" && (
+              <span className="text-muted-foreground">({game.unit})</span>
+            )}
           </p>
         )}
-        {stats.distribution && <Distribution rows={stats.distribution} unit={game.unit} played={stats.played} />}
+        {stats.distribution && (
+          <Distribution
+            rows={stats.distribution}
+            unit={game.unit}
+            played={stats.played}
+          />
+        )}
       </CardContent>
     </Card>
   );

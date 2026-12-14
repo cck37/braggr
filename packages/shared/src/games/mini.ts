@@ -11,7 +11,8 @@ import { clockToSeconds, secondsToClock } from "./util.ts";
  * Score: solve time in seconds. The Mini can't be lost.
  */
 
-const SHARE = /solved the (\d{1,2})\/(\d{1,2})\/(\d{4}) New York Times Mini Crossword in (\d+(?::\d{2}){1,2})/i;
+const SHARE =
+  /solved the (\d{1,2})\/(\d{1,2})\/(\d{4}) New York Times Mini Crossword in (\d+(?::\d{2}){1,2})/i;
 
 export function parseMini(text: string): ParsedResult | null {
   const m = SHARE.exec(text);

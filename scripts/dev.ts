@@ -16,14 +16,27 @@ const bun = process.execPath;
 // packages/shared (the parsers). Bun only watches files under its working
 // directory. Run from the root, it doesn't load apps/server/.env by itself.
 const serverEnv = join(root, "apps", "server", ".env");
-const apiCmd = [bun, "--hot", ...(existsSync(serverEnv) ? ["--env-file", serverEnv] : []), join("apps", "server", "src", "index.ts")];
+const apiCmd = [
+  bun,
+  "--hot",
+  ...(existsSync(serverEnv) ? ["--env-file", serverEnv] : []),
+  join("apps", "server", "src", "index.ts"),
+];
 
 const servers = [
   { name: "api", cmd: apiCmd, cwd: root },
-  { name: "web", cmd: [bun, join(root, "node_modules", "vite", "bin", "vite.js")], cwd: join(root, "apps", "web") },
+  {
+    name: "web",
+    cmd: [bun, join(root, "node_modules", "vite", "bin", "vite.js")],
+    cwd: join(root, "apps", "web"),
+  },
 ].map((s) => ({
   ...s,
-  proc: Bun.spawn(s.cmd, { cwd: s.cwd, env: process.env, stdio: ["inherit", "inherit", "inherit"] }),
+  proc: Bun.spawn(s.cmd, {
+    cwd: s.cwd,
+    env: process.env,
+    stdio: ["inherit", "inherit", "inherit"],
+  }),
 }));
 
 let stopping = false;
@@ -35,7 +48,10 @@ function stop(code: number) {
     if (proc.exitCode !== null) continue;
     if (process.platform === "win32") {
       // Kill the whole tree: Vite starts helper processes of its own.
-      Bun.spawnSync(["taskkill", "/PID", String(proc.pid), "/T", "/F"], { stdout: "ignore", stderr: "ignore" });
+      Bun.spawnSync(["taskkill", "/PID", String(proc.pid), "/T", "/F"], {
+        stdout: "ignore",
+        stderr: "ignore",
+      });
     } else {
       proc.kill("SIGTERM");
     }
@@ -54,7 +70,9 @@ for (const signal of ["SIGINT", "SIGTERM", "SIGHUP", "SIGBREAK"] as const) {
 for (const { name, proc } of servers) {
   proc.exited.then((code) => {
     if (stopping) return;
-    console.error(`\n[dev] ${name} server exited with code ${code}; stopping the other one.`);
+    console.error(
+      `\n[dev] ${name} server exited with code ${code}; stopping the other one.`,
+    );
     stop(code || 1);
   });
 }

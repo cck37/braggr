@@ -27,7 +27,10 @@ export function parsePerceptle(text: string): ParsedResult | null {
     maxScore: null,
     failed: false,
     grid: null,
-    details: { grade: m[2]!.toUpperCase(), ...(rounds && { rounds: rounds.replace(/\s+/g, " ") }) },
+    details: {
+      grade: m[2]!.toUpperCase(),
+      ...(rounds && { rounds: rounds.replace(/\s+/g, " ") }),
+    },
   };
 }
 

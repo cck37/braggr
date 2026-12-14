@@ -18,7 +18,9 @@ test("real share: 2:20, keyed by date", async () => {
 });
 
 test("single-digit month and day are padded; hour-long times work", () => {
-  const r = parseMini("I solved the 3/7/2027 New York Times Mini Crossword in 1:02:03!");
+  const r = parseMini(
+    "I solved the 3/7/2027 New York Times Mini Crossword in 1:02:03!",
+  );
   expect(r).toMatchObject({ puzzleKey: "2027-03-07", score: 3723 });
   expect(formatScore(r!)).toBe("1:02:03");
 });
