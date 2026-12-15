@@ -18,6 +18,7 @@ import {
   type MyResultsView,
 } from "@/lib/queries";
 import { games, type GameDef } from "@braggr/shared";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 type GroupSummary = { id: string; name: string; memberCount: number };
 
@@ -63,35 +64,44 @@ export function HomePage() {
   const [date, setDate] = useState(todayLocal);
 
   const { data: myResults } = useSuspenseQuery(myResultsQuery(date));
-  const gamesLeft = gamesLeftToPlay(myResults);
+  const gamesLeft = gamesLeftToPlay(
+    myResults,
+    // A game tracked by several groups is still one game to play.
+    [...new Set(groups.flatMap((g) => g.gameIds))],
+  );
 
   return (
     <div className="flex flex-col gap-8">
       <DayPicker date={date} setDate={setDate} />
       <h1 className="text-3xl">Games left to play</h1>
-
-      <div className="flex items-center gap-2">
-        {gamesLeft.length === 0 ? (
-          <span className="text-sm text-muted-foreground">
-            You did it. You played all the games.
-          </span>
-        ) : (
-          gamesLeft.map((g) => (
-            <Button
-              variant="outline"
-              disabled={!g.url}
-              size="xs"
-              render={
-                g.url ? (
-                  <a href={g.url} target="_blank" rel="noreferrer" />
-                ) : undefined
-              }
-            >
-              {g.name}
-            </Button>
-          ))
-        )}
-      </div>
+      <ScrollArea className="pb-1.5 rounded-md border whitespace-nowrap shadow">
+        <div className="flex w-max space-x-4 p-4">
+          {gamesLeft.length === 0 ? (
+            <span className="text-sm text-muted-foreground">
+              You did it. You played all the games.
+            </span>
+          ) : (
+            gamesLeft.map((g) => (
+              <Button
+                key={g.id}
+                // Rendered as a link when the game has a URL.
+                nativeButton={!g.url}
+                variant="outline"
+                className="bg-accent"
+                disabled={!g.url}
+                size="lg"
+                render={
+                  g.url ? (
+                    <a href={g.url} target="_blank" rel="noreferrer" />
+                  ) : undefined
+                }
+              >
+                {g.name}
+              </Button>
+            ))
+          )}
+        </div>
+      </ScrollArea>
       <h1 className="text-3xl">Your groups</h1>
       <Accordion defaultValue={[groups[0]?.id]}>
         {groups.map((g) => (
@@ -109,5 +119,11 @@ export function HomePage() {
   );
 }
 
-const gamesLeftToPlay = (myResults: MyResultsView): GameDef[] =>
-  games.filter((g) => !myResults.some((r) => r.gameId === g.id));
+const gamesLeftToPlay = (
+  myResults: MyResultsView,
+  gamesInGroups: string[],
+): GameDef[] =>
+  gamesInGroups
+    .filter((g) => !myResults.some((r) => r.gameId === g))
+    .map((id: string) => games.find((g) => g.id === id))
+    .filter(Boolean) as GameDef[];
