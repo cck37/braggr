@@ -44,8 +44,11 @@ function pushesToMain(cmd: string) {
       .split(/\s+/)
       .filter((t) => t && !t.startsWith("-"));
     const refspecs = positional.slice(1); // first one is the remote
+    const onMain = () => git("branch", "--show-current") === "main";
     if (refspecs.length === 0) {
-      if (git("branch", "--show-current") === "main") return true;
+      if (onMain()) return true;
+    } else if (refspecs.some((r) => /^\+?HEAD$/.test(r)) && onMain()) {
+      return true; // `git push origin HEAD` pushes the current branch
     } else if (refspecs.some((r) => /(^|:)\+?(refs\/heads\/)?main$/.test(r))) {
       return true;
     }
