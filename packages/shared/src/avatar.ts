@@ -1,5 +1,5 @@
-import { z } from "zod";
-
+// No zod here: the web app imports this file, and the schema for it lives in
+// schemas.ts so zod stays out of the browser bundle.
 export const AVATAR_STYLE = "shape-face";
 
 // "oh0zfabf" -> "dicebear:shape-face:oh0zfabf"
@@ -13,9 +13,3 @@ export function parseAvatar(image: string | null | undefined) {
     return null;
   return { style, seed };
 }
-
-// What the server accepts for User.image: our format or null. No URLs.
-export const avatarImageSchema = z
-  .string()
-  .regex(/^dicebear:shape-face:[a-z0-9]{4,32}$/)
-  .nullable();

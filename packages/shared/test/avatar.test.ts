@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { avatarImageSchema, avatarValue, parseAvatar } from "../src/avatar.ts";
+import { avatarValue, parseAvatar } from "../src/avatar.ts";
+import { avatarImageSchema } from "../src/schemas.ts";
 
 describe("avatar values", () => {
   test("round-trip a seed", () => {

@@ -1,28 +1,59 @@
 import { avatarValue, parseAvatar } from "@braggr/shared";
-// lite skips validating the style definition (about 14 kB instead of 30 kB).
-// That's safe here: the definition ships with the app, and the server only
-// accepts seeds of [a-z0-9].
-import { Avatar, Style } from "@dicebear/core/lite";
-import shapeFace from "@dicebear/styles/shape-face.json";
+import { useEffect, useSyncExternalStore } from "react";
 
-const style = new Style(shapeFace);
+/*
+ * DiceBear (about 60 kB with the style) loads on demand, the first time an
+ * avatar needs drawing, so it isn't part of the first page load. Until it
+ * arrives, avatars show initials, the same as while any image loads.
+ */
+type Draw = (seed: string) => string;
+let draw: Draw | null = null;
+let loading: Promise<void> | null = null;
+const listeners = new Set<() => void>();
+
+function loadDiceBear() {
+  loading ??= Promise.all([
+    // lite skips validating the style definition (about 14 kB instead of
+    // 30 kB). That's safe here: the definition ships with the app, and the
+    // server only accepts seeds of [a-z0-9].
+    import("@dicebear/core/lite"),
+    import("@dicebear/styles/shape-face.json"),
+  ]).then(([{ Avatar, Style }, { default: shapeFace }]) => {
+    const style = new Style(shapeFace);
+    draw = (seed) =>
+      new Avatar(style, { backgroundColor: ["16161a"], seed }).toDataUri();
+    listeners.forEach((notify) => notify());
+  });
+  return loading;
+}
+
+const subscribe = (notify: () => void) => {
+  listeners.add(notify);
+  return () => listeners.delete(notify);
+};
+const isReady = () => draw !== null;
+
+// The same person can show up many times in a feed: draw each seed once.
 const cache = new Map<string, string>();
 
 /**
  * What to put in <img src> for a user's image: a drawn SVG (as a data URI) for
- * "dicebear:shape-face:<seed>", or the value unchanged otherwise.
+ * "dicebear:shape-face:<seed>", or the value unchanged otherwise. Returns
+ * undefined while DiceBear is still loading.
  */
-export function avatarSrc(image: string | null | undefined) {
-  const avatar = parseAvatar(image);
-  if (!avatar) return image ?? undefined;
-  // The same person can show up many times in a feed: draw each seed once.
-  let src = cache.get(avatar.seed);
+export function useAvatarSrc(image: string | null | undefined) {
+  const seed = parseAvatar(image)?.seed;
+  const ready = useSyncExternalStore(subscribe, isReady);
+  useEffect(() => {
+    if (seed) loadDiceBear();
+  }, [seed]);
+
+  if (!seed) return image ?? undefined;
+  if (!ready || !draw) return undefined;
+  let src = cache.get(seed);
   if (!src) {
-    src = new Avatar(style, {
-      backgroundColor: ["16161a"],
-      seed: avatar.seed,
-    }).toDataUri();
-    cache.set(avatar.seed, src);
+    src = draw(seed);
+    cache.set(seed, src);
   }
   return src;
 }

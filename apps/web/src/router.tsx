@@ -5,8 +5,10 @@ import {
   createRootRouteWithContext,
   createRoute,
   createRouter,
+  lazyRouteComponent,
   redirect,
 } from "@tanstack/react-router";
+import type { ComponentType } from "react";
 import { AppShell, CenteredPage } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -15,14 +17,18 @@ import { ApiError } from "@/lib/api";
 import { groupQuery, groupsQuery, sessionQuery } from "@/lib/queries";
 import { AuthPage } from "@/pages/auth";
 import { GroupPage } from "@/pages/group";
-import { GroupSettingsPage } from "@/pages/group-settings";
 import { HomePage } from "@/pages/home";
-import { SettingsPage } from "@/pages/settings";
-import { JoinPage } from "@/pages/join";
-import { OnboardingPage } from "@/pages/onboarding";
-import { MemberStatsPage, MyStatsPage } from "@/pages/stats";
 
 type Ctx = { queryClient: QueryClient };
+
+/*
+ * Pages most visits never open load their code on demand: the first time the
+ * route renders, or earlier when the router preloads it on hover or focus of
+ * a link (defaultPreload: "intent"). The home feed, group page and sign-in stay
+ * in the main bundle because they're where people land.
+ */
+const lazyPage = <M,>(load: () => Promise<M>, pick: (m: M) => ComponentType) =>
+  lazyRouteComponent(() => load().then((m) => ({ default: pick(m) })));
 
 function NotFound() {
   return (
@@ -97,9 +103,13 @@ const signUpRoute = createRoute({
 const joinRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/join/$code",
-  component: function Join() {
-    return <JoinPage code={joinRoute.useParams().code} />;
-  },
+  component: lazyPage(
+    () => import("@/pages/join"),
+    ({ JoinPage }) =>
+      function Join() {
+        return <JoinPage code={joinRoute.useParams().code} />;
+      },
+  ),
 });
 
 // Everything below requires a session.
@@ -117,7 +127,10 @@ const onboardingRoute = createRoute({
   getParentRoute: () => authedRoute,
   path: "/onboarding",
   loader: ({ context: { queryClient } }) => queryClient.query(groupsQuery),
-  component: OnboardingPage,
+  component: lazyPage(
+    () => import("@/pages/onboarding"),
+    (m) => m.OnboardingPage,
+  ),
 });
 
 const shellRoute = createRoute({
@@ -165,23 +178,33 @@ const groupSettingsRoute = createRoute({
   path: "/g/$groupId/settings",
   loader: ({ context: { queryClient }, params }) =>
     loadGroup(queryClient, params.groupId),
-  component: function GroupSettings() {
-    return (
-      <GroupSettingsPage groupId={groupSettingsRoute.useParams().groupId} />
-    );
-  },
+  component: lazyPage(
+    () => import("@/pages/group-settings"),
+    ({ GroupSettingsPage }) =>
+      function GroupSettings() {
+        return (
+          <GroupSettingsPage groupId={groupSettingsRoute.useParams().groupId} />
+        );
+      },
+  ),
 });
 
 const settingsRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: "/settings",
-  component: SettingsPage,
+  component: lazyPage(
+    () => import("@/pages/settings"),
+    (m) => m.SettingsPage,
+  ),
 });
 
 const myStatsRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: "/me",
-  component: MyStatsPage,
+  component: lazyPage(
+    () => import("@/pages/stats"),
+    (m) => m.MyStatsPage,
+  ),
 });
 
 const memberStatsRoute = createRoute({
@@ -189,10 +212,14 @@ const memberStatsRoute = createRoute({
   path: "/g/$groupId/u/$userId",
   loader: ({ context: { queryClient }, params }) =>
     loadGroup(queryClient, params.groupId),
-  component: function MemberStats() {
-    const { groupId, userId } = memberStatsRoute.useParams();
-    return <MemberStatsPage groupId={groupId} userId={userId} />;
-  },
+  component: lazyPage(
+    () => import("@/pages/stats"),
+    ({ MemberStatsPage }) =>
+      function MemberStats() {
+        const { groupId, userId } = memberStatsRoute.useParams();
+        return <MemberStatsPage groupId={groupId} userId={userId} />;
+      },
+  ),
 });
 
 const routeTree = rootRoute.addChildren([

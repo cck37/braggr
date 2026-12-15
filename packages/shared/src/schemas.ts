@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { AVATAR_STYLE } from "./avatar.ts";
+import { REACTIONS } from "./reactions.ts";
 import { gamesById } from "./games/index.ts";
 
 const gameId = z.string().refine((id) => gamesById.has(id), "Unknown game");
@@ -77,10 +79,6 @@ export const submitResultSchema = z.discriminatedUnion("source", [
 
 export type SubmitResultInput = z.infer<typeof submitResultSchema>;
 
-/** The reactions on offer. Fixed for now; the server rejects anything else. */
-export const REACTIONS = ["🔥", "🍅", "😂", "😮", "🤯", "💀"] as const;
-export type ReactionEmoji = (typeof REACTIONS)[number];
-
 export const reactionSchema = z.object({ emoji: z.enum(REACTIONS) });
 
 export const commentSchema = z.object({
@@ -90,3 +88,9 @@ export const commentSchema = z.object({
     .min(1, "Write something first")
     .max(500, "Keep it under 500 characters"),
 });
+
+/** What the server accepts for User.image: one of our avatars, or null. No URLs. */
+export const avatarImageSchema = z
+  .string()
+  .regex(new RegExp(`^dicebear:${AVATAR_STYLE}:[a-z0-9]{4,32}$`))
+  .nullable();
