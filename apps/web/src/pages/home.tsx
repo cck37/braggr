@@ -64,11 +64,9 @@ export function HomePage() {
   const [date, setDate] = useState(todayLocal);
 
   const { data: myResults } = useSuspenseQuery(myResultsQuery(date));
-  const gamesLeft = gamesLeftToPlay(
-    myResults,
-    // A game tracked by several groups is still one game to play.
-    [...new Set(groups.flatMap((g) => g.gameIds))],
-  );
+  // A game tracked by several groups is still one game to play.
+  const tracked = [...new Set(groups.flatMap((g) => g.gameIds))];
+  const gamesLeft = gamesLeftToPlay(myResults, tracked);
 
   return (
     <div className="flex flex-col gap-8">
@@ -76,7 +74,11 @@ export function HomePage() {
       <h1 className="text-3xl">Games left to play</h1>
       <ScrollArea className="pb-1.5 rounded-md border whitespace-nowrap shadow">
         <div className="flex w-max space-x-4 p-4">
-          {gamesLeft.length === 0 ? (
+          {tracked.length === 0 ? (
+            <span className="text-sm text-muted-foreground">
+              Your groups don't track any games yet.
+            </span>
+          ) : gamesLeft.length === 0 ? (
             <span className="text-sm text-muted-foreground">
               You did it. You played all the games.
             </span>

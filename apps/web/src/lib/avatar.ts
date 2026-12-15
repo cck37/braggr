@@ -18,12 +18,18 @@ function loadDiceBear() {
     // server only accepts seeds of [a-z0-9].
     import("@dicebear/core/lite"),
     import("@dicebear/styles/shape-face.json"),
-  ]).then(([{ Avatar, Style }, { default: shapeFace }]) => {
-    const style = new Style(shapeFace);
-    draw = (seed) =>
-      new Avatar(style, { backgroundColor: ["16161a"], seed }).toDataUri();
-    listeners.forEach((notify) => notify());
-  });
+  ])
+    .then(([{ Avatar, Style }, { default: shapeFace }]) => {
+      const style = new Style(shapeFace);
+      draw = (seed) =>
+        new Avatar(style, { backgroundColor: ["16161a"], seed }).toDataUri();
+      listeners.forEach((notify) => notify());
+    })
+    .catch(() => {
+      // A failed download (network blip, or old file names after a deploy):
+      // forget it, so the next avatar that renders tries again.
+      loading = null;
+    });
   return loading;
 }
 
