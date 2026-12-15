@@ -1,8 +1,13 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { DayPicker, FeedSkeleton, GameSection } from "@/components/group-feed";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { errorMessage } from "@/lib/api";
 import { todayLocal } from "@/lib/dates";
 import { feedQuery, groupsQuery } from "@/lib/queries";
@@ -27,7 +32,6 @@ function GroupDay({ group, date }: { group: GroupSummary; date: string }) {
         className="flex items-center gap-1 self-start text-xl font-head hover:underline"
       >
         {group.name}
-        <ChevronRight className="size-5" />
       </Link>
       {isPending ? (
         <FeedSkeleton />
@@ -57,9 +61,18 @@ export function HomePage() {
         <h1 className="text-3xl">Your groups</h1>
         <DayPicker date={date} setDate={setDate} />
       </div>
-      {groups.map((g) => (
-        <GroupDay key={g.id} group={g} date={date} />
-      ))}
+      <Accordion defaultValue={[groups[0]?.id]}>
+        {groups.map((g) => (
+          <AccordionItem key={g.id} value={g.id}>
+            <AccordionTrigger className="text-lg font-head bg-accent">
+              {g.name} (Members: {g.memberCount})
+            </AccordionTrigger>
+            <AccordionContent>
+              <GroupDay group={g} date={date} />
+            </AccordionContent>
+          </AccordionItem>
+        ))}
+      </Accordion>
     </div>
   );
 }

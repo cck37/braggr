@@ -110,7 +110,9 @@ function PasteForm({
         id="share-text"
         autoFocus
         rows={6}
-        placeholder={"Wordle 2002 5/6\n\n⬛⬛🟩⬛🟩\n…"}
+        placeholder={
+          "Paste your score here like: \nWordle 2002 5/6\n\n⬛⬛🟩⬛🟩\n\nOr:\n\nKrillion #152 🦐\n\n270\n\n🦑🦑🐟⬛🐟🦑🐟…"
+        }
         value={text}
         onChange={(e) => setText(e.target.value)}
       />

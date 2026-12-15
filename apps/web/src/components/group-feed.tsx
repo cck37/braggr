@@ -14,8 +14,10 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+
 import { PostResultDialog } from "@/components/post-result-dialog";
 import { puzzleLabel, ResultCard } from "@/components/result-card";
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DialogTrigger } from "@/components/ui/dialog";
@@ -246,7 +248,7 @@ function Comments({
             image={c.user.image}
             className="size-6"
           />
-          <p className="min-w-0 flex-1 break-words">
+          <p className="min-w-0 flex-1 wrap-break-words">
             <span className="font-head">{c.mine ? "You" : c.user.name}</span>{" "}
             {c.body}
           </p>
