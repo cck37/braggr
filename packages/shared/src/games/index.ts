@@ -1,5 +1,6 @@
 import { bandle } from "./bandle.ts";
 import { betweenle } from "./betweenle.ts";
+import { chainle } from "./chainle.ts";
 import { cluesBySam } from "./clues-by-sam.ts";
 import { connections } from "./connections.ts";
 import { krillion } from "./krillion.ts";
@@ -27,6 +28,7 @@ export const games: GameDef[] = [
   perceptle,
   betweenle,
   cluesBySam,
+  chainle,
 ];
 
 export const gamesById = new Map(games.map((g) => [g.id, g]));
