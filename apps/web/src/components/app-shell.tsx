@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, Outlet, useNavigate, useParams } from "@tanstack/react-router";
-import { BarChart3, ChevronDown, LogOut, Plus } from "lucide-react";
+import { BarChart3, ChevronDown, LogOut, Plus, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -104,6 +104,9 @@ function UserMenu() {
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={() => navigate({ to: "/me" })}>
             <BarChart3 /> Your stats
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => navigate({ to: "/settings" })}>
+            <Settings /> Settings
           </DropdownMenuItem>
           <DropdownMenuItem onClick={signOut}>
             <LogOut /> Sign out

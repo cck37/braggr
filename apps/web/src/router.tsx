@@ -17,6 +17,7 @@ import { AuthPage } from "@/pages/auth";
 import { GroupPage } from "@/pages/group";
 import { GroupSettingsPage } from "@/pages/group-settings";
 import { HomePage } from "@/pages/home";
+import { SettingsPage } from "@/pages/settings";
 import { JoinPage } from "@/pages/join";
 import { OnboardingPage } from "@/pages/onboarding";
 import { MemberStatsPage, MyStatsPage } from "@/pages/stats";
@@ -171,6 +172,12 @@ const groupSettingsRoute = createRoute({
   },
 });
 
+const settingsRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: "/settings",
+  component: SettingsPage,
+});
+
 const myStatsRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: "/me",
@@ -200,6 +207,7 @@ const routeTree = rootRoute.addChildren([
       groupSettingsRoute,
       memberStatsRoute,
       myStatsRoute,
+      settingsRoute,
     ]),
   ]),
 ]);

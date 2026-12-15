@@ -1,4 +1,5 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { avatarSrc } from "@/lib/avatar";
 
 export function initials(name: string) {
   return (
@@ -22,7 +23,7 @@ export function UserAvatar({
 }) {
   return (
     <Avatar className={className}>
-      {image && <AvatarImage src={image} alt={name} />}
+      {image && <AvatarImage src={avatarSrc(image)} alt={name} />}
       <AvatarFallback>{initials(name)}</AvatarFallback>
     </Avatar>
   );
