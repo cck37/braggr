@@ -2,6 +2,7 @@ import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { DayPicker, FeedSkeleton, GameSection } from "@/components/group-feed";
+import { Button } from "@/components/ui/button";
 import {
   Accordion,
   AccordionContent,
@@ -10,7 +11,13 @@ import {
 } from "@/components/ui/accordion";
 import { errorMessage } from "@/lib/api";
 import { todayLocal } from "@/lib/dates";
-import { feedQuery, groupsQuery } from "@/lib/queries";
+import {
+  feedQuery,
+  groupsQuery,
+  myResultsQuery,
+  type MyResultsView,
+} from "@/lib/queries";
+import { games, type GameDef } from "@braggr/shared";
 
 type GroupSummary = { id: string; name: string; memberCount: number };
 
@@ -55,12 +62,37 @@ export function HomePage() {
   const { data: groups } = useSuspenseQuery(groupsQuery);
   const [date, setDate] = useState(todayLocal);
 
+  const { data: myResults } = useSuspenseQuery(myResultsQuery(date));
+  const gamesLeft = gamesLeftToPlay(myResults);
+
   return (
     <div className="flex flex-col gap-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl">Your groups</h1>
-        <DayPicker date={date} setDate={setDate} />
+      <DayPicker date={date} setDate={setDate} />
+      <h1 className="text-3xl">Games left to play</h1>
+
+      <div className="flex items-center gap-2">
+        {gamesLeft.length === 0 ? (
+          <span className="text-sm text-muted-foreground">
+            You did it. You played all the games.
+          </span>
+        ) : (
+          gamesLeft.map((g) => (
+            <Button
+              variant="outline"
+              disabled={!g.url}
+              size="xs"
+              render={
+                g.url ? (
+                  <a href={g.url} target="_blank" rel="noreferrer" />
+                ) : undefined
+              }
+            >
+              {g.name}
+            </Button>
+          ))
+        )}
       </div>
+      <h1 className="text-3xl">Your groups</h1>
       <Accordion defaultValue={[groups[0]?.id]}>
         {groups.map((g) => (
           <AccordionItem key={g.id} value={g.id}>
@@ -76,3 +108,6 @@ export function HomePage() {
     </div>
   );
 }
+
+const gamesLeftToPlay = (myResults: MyResultsView): GameDef[] =>
+  games.filter((g) => !myResults.some((r) => r.gameId === g.id));

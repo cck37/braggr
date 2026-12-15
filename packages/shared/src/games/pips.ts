@@ -40,6 +40,7 @@ export const pips: GameDef = {
   id: "pips",
   name: "Pips",
   scoring: "TIME",
+  url: "https://www.nytimes.com/games/pips",
   lowerIsBetter: true,
   canFail: false,
   unit: "seconds",

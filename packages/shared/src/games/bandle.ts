@@ -39,7 +39,7 @@ export const bandle: GameDef = {
   name: "Bandle",
   scoring: "GUESSES",
   lowerIsBetter: true,
-  url: "https://bandle.app",
+  url: "https://bandle.app/daily",
   maxScore: 6,
   canFail: true,
   unit: "guesses",

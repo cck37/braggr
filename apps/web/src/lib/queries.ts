@@ -68,6 +68,8 @@ export type FeedResult = FeedGame["results"][number];
 
 const fetchMyStats = (date: string) =>
   unwrap(api.stats.me.$get({ query: { date } }));
+const fetchMyResults = (date: string) =>
+  unwrap(api.results.mine.$get({ query: { date } }));
 const fetchMemberStats = (groupId: string, userId: string, date: string) =>
   unwrap(
     api.stats.groups[":groupId"].members[":userId"].$get({
@@ -83,6 +85,12 @@ export const myStatsQuery = (date: string) =>
     queryFn: () => fetchMyStats(date),
   });
 
+export const myResultsQuery = (date: string) =>
+  queryOptions({
+    queryKey: ["results", "mine", date],
+    queryFn: () => fetchMyResults(date),
+  });
+
 export const memberStatsQuery = (
   groupId: string,
   userId: string,
@@ -96,3 +104,5 @@ export const memberStatsQuery = (
 export type GameStatsView = Awaited<
   ReturnType<typeof fetchMyStats>
 >["games"][number];
+
+export type MyResultsView = Awaited<ReturnType<typeof fetchMyResults>>;
