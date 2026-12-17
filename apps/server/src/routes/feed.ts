@@ -19,7 +19,11 @@ const userSelect = { select: { id: true, name: true, image: true } } as const;
 const feedInclude = (groupId: string) =>
   ({
     user: userSelect,
-    reactions: { where: { groupId }, select: { emoji: true, userId: true } },
+    reactions: {
+      where: { groupId },
+      select: { emoji: true, userId: true, user: userSelect },
+      orderBy: { createdAt: "asc" },
+    },
     comments: {
       where: { groupId },
       include: { user: userSelect },
@@ -50,6 +54,7 @@ function toFeedResult(r: FeedRow & { place: number }, viewer: Viewer) {
       emoji,
       count: by.length,
       mine: by.some((x) => x.userId === viewer.id),
+      users: by.map((x) => x.user), // who reacted, first to last
     };
   }).filter((x) => x.count > 0);
 

@@ -104,11 +104,20 @@ describe("reactions", () => {
     expect((await react(bob, "🔥")).body).toEqual({ reacted: true });
     await react(alice, "🔥");
     const [first] = await feedResults(bob, group);
-    expect(first.reactions).toEqual([{ emoji: "🔥", count: 2, mine: true }]);
+    expect(first.reactions).toMatchObject([
+      {
+        emoji: "🔥",
+        count: 2,
+        mine: true,
+        users: [{ name: "bob" }, { name: "alice" }],
+      },
+    ]);
 
     expect((await react(bob, "🔥")).body).toEqual({ reacted: false });
     const [after] = await feedResults(bob, group);
-    expect(after.reactions).toEqual([{ emoji: "🔥", count: 1, mine: false }]);
+    expect(after.reactions).toMatchObject([
+      { emoji: "🔥", count: 1, mine: false, users: [{ name: "alice" }] },
+    ]);
   });
 
   test("only the fixed emoji set", async () => {

@@ -22,6 +22,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { UserAvatar } from "@/components/user-avatar";
 import { api, errorMessage, unwrap } from "@/lib/api";
 import { dayLabel, shiftDate, todayLocal } from "@/lib/dates";
@@ -167,23 +172,28 @@ function Reactions({
       {shown.map((emoji) => {
         const r = byEmoji.get(emoji);
         return (
-          <button
+          <div
             key={emoji}
-            type="button"
-            aria-pressed={!!r?.mine}
-            aria-label={`${emoji} ${r?.count ?? 0}`}
-            disabled={toggle.isPending}
-            onClick={() =>
-              toggle.mutate(emoji, { onSuccess: () => setPicking(false) })
-            }
             className={cn(
-              "flex h-7 cursor-pointer items-center gap-1 rounded-full border-2 px-2 text-sm disabled:cursor-wait",
+              "flex h-7 items-center rounded-full border-2 text-sm",
               r?.mine ? "bg-accent text-accent-foreground" : "bg-card",
             )}
           >
-            <span>{emoji}</span>
-            {r && <span className="tabular-nums">{r.count}</span>}
-          </button>
+            <button
+              type="button"
+              aria-pressed={!!r?.mine}
+              aria-label={`${emoji} ${r?.count ?? 0}`}
+              disabled={toggle.isPending}
+              onClick={() =>
+                toggle.mutate(emoji, { onSuccess: () => setPicking(false) })
+              }
+              className="flex h-full cursor-pointer items-center gap-1 ps-2 pe-1 last:pe-2 disabled:cursor-wait"
+            >
+              <span>{emoji}</span>
+              {r && <span className="tabular-nums">{r.count}</span>}
+            </button>
+            {r && <ReactedBy emoji={emoji} users={r.users} />}
+          </div>
         );
       })}
       <Button
@@ -196,6 +206,46 @@ function Reactions({
         {picking ? <X /> : <SmilePlus />}
       </Button>
     </div>
+  );
+}
+
+/**
+ * The avatars of who reacted. Hover (desktop) or tap opens their names; the
+ * emoji beside it stays the button that toggles your own reaction.
+ */
+function ReactedBy({
+  emoji,
+  users,
+}: {
+  emoji: string;
+  users: FeedResult["reactions"][number]["users"];
+}) {
+  return (
+    <Popover>
+      <PopoverTrigger
+        openOnHover
+        delay={150}
+        aria-label={`Who reacted ${emoji}`}
+        className="flex h-full cursor-pointer items-center -space-x-1.5 pe-1"
+      >
+        {users.slice(0, 3).map((u) => (
+          <UserAvatar
+            key={u.id}
+            name={u.name}
+            image={u.image}
+            className="size-5 border text-[0.5rem]"
+          />
+        ))}
+      </PopoverTrigger>
+      <PopoverContent side="top" className="w-auto max-w-64 gap-1.5 p-2">
+        {users.map((u) => (
+          <div key={u.id} className="flex items-center gap-2">
+            <UserAvatar name={u.name} image={u.image} className="size-6" />
+            <span className="truncate">{u.name}</span>
+          </div>
+        ))}
+      </PopoverContent>
+    </Popover>
   );
 }
 
@@ -224,20 +274,17 @@ function Comments({
     ),
   );
 
-  const count = result.comments.length;
-  if (!open) {
-    return (
-      <Button
-        variant="ghost"
-        size="xs"
-        className="self-start"
-        onClick={() => setOpen(true)}
-      >
-        <MessageSquare />{" "}
-        {count ? `${count} ${count === 1 ? "comment" : "comments"}` : "Comment"}
-      </Button>
-    );
-  }
+  const replyButton = (
+    <Button
+      variant="ghost"
+      size="xs"
+      className="self-start"
+      onClick={() => setOpen(true)}
+    >
+      <MessageSquare /> Comment
+    </Button>
+  );
+  if (!result.comments.length && !open) return replyButton;
 
   return (
     <div className="flex flex-col gap-2 rounded border-2 bg-muted/50 p-2">
@@ -265,30 +312,34 @@ function Comments({
           )}
         </div>
       ))}
-      <form
-        className="flex gap-2"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (body.trim()) add.mutate(body, { onSuccess: () => setBody("") });
-        }}
-      >
-        <Input
-          value={body}
-          onChange={(e) => setBody(e.target.value)}
-          placeholder="Say something nice (or not)"
-          maxLength={500}
-          aria-label="Comment"
-          autoFocus
-        />
-        <Button
-          type="submit"
-          size="icon"
-          aria-label="Send"
-          disabled={!body.trim() || add.isPending}
+      {!open ? (
+        replyButton
+      ) : (
+        <form
+          className="flex gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (body.trim()) add.mutate(body, { onSuccess: () => setBody("") });
+          }}
         >
-          <Send />
-        </Button>
-      </form>
+          <Input
+            value={body}
+            onChange={(e) => setBody(e.target.value)}
+            placeholder="Say something nice (or not)"
+            maxLength={500}
+            aria-label="Comment"
+            autoFocus
+          />
+          <Button
+            type="submit"
+            size="icon"
+            aria-label="Send"
+            disabled={!body.trim() || add.isPending}
+          >
+            <Send />
+          </Button>
+        </form>
+      )}
     </div>
   );
 }

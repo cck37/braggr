@@ -19,7 +19,13 @@ export default defineConfig({
               // app leaves this file cached in visitors' browsers. Libraries
               // that load on demand (DiceBear) are left out on purpose.
               name: "vendor",
-              test: /node_modules[\\/](react|react-dom|scheduler|@tanstack|@base-ui|@floating-ui)[\\/]/,
+              test: /node_modules[\\/](react|react-dom|scheduler|@tanstack)[\\/]/,
+            },
+            {
+              // The UI kit, split from vendor to keep both under Vite's
+              // 500 kB warning.
+              name: "vendor-ui",
+              test: /node_modules[\\/](@base-ui|@floating-ui)[\\/]/,
             },
           ],
         },
