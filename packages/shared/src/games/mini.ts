@@ -37,6 +37,8 @@ export const mini: GameDef = {
   scoring: "TIME",
   lowerIsBetter: true,
   url: "https://www.nytimes.com/crosswords/game/mini",
+  icon: "/games/mini.svg",
+  color: "#95befa",
   canFail: false,
   unit: "seconds",
   keyedByDate: true,

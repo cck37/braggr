@@ -27,6 +27,10 @@ export interface GameDef {
   scoring: Scoring;
   lowerIsBetter: boolean;
   url?: string;
+  /** The game's icon, served by the web app from apps/web/public. */
+  icon: string;
+  /** The game's color, for tinting its buttons and cards: "#6aaa64". */
+  color: string;
   /** Upper bound for the score, if the game has one (6 Wordle guesses). */
   maxScore?: number;
   /** Whether a result can be a loss (Wordle X/6). */

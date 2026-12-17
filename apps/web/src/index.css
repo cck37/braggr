@@ -144,6 +144,15 @@
   --secondary-hover: #ddd6c8;
 }
 
+/*
+ * A light tint of a game's color (set --game with gameTint()). Every game gets
+ * the same lightness so pale and bright colors look equally strong; the
+ * saturation is capped by the color's own, so a gray stays gray.
+ */
+@utility bg-game-tint {
+  background-color: oklch(from var(--game) 0.93 min(calc(c* 1.5), 0.045) h);
+}
+
 @theme inline {
   --font-head: var(--font-head);
   --font-sans: var(--font-sans);

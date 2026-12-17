@@ -28,6 +28,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { UserAvatar } from "@/components/user-avatar";
+import { GameIcon, gameTint } from "@/components/game-icon";
 import { api, errorMessage, unwrap } from "@/lib/api";
 import { dayLabel, shiftDate, todayLocal } from "@/lib/dates";
 import { type FeedGame, type FeedResult, feedQuery } from "@/lib/queries";
@@ -401,9 +402,19 @@ export function GameSection({
   // The server sends one ranked block per puzzle; label them when there's more than one.
   const puzzles = [...new Set(game.results.map((r) => r.puzzleKey))];
   return (
-    <Card>
-      <CardHeader className="flex flex-row flex-wrap items-baseline gap-x-3 gap-y-1">
-        <CardTitle>{game.name}</CardTitle>
+    // With no scores the tinted header is the whole card.
+    <Card className={cn("pt-0", posted === 0 && "pb-0")}>
+      <CardHeader
+        className={cn(
+          "flex flex-row flex-wrap items-center gap-x-3 gap-y-1 bg-game-tint py-3",
+          posted > 0 && "border-b-2",
+        )}
+        style={gameTint(game.id)}
+      >
+        <CardTitle className="flex items-center gap-2">
+          <GameIcon gameId={game.id} />
+          {game.name}
+        </CardTitle>
         <span className="text-sm text-muted-foreground">
           {posted === 0 ? "Nobody has posted yet" : `${posted} posted`}
         </span>

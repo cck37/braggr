@@ -43,6 +43,8 @@ export const strands: GameDef = {
   scoring: "GUESSES",
   lowerIsBetter: true,
   url: "https://www.nytimes.com/games/strands",
+  icon: "/games/strands.svg",
+  color: "#c0ddd9",
   canFail: false,
   unit: "hints",
   parse: parseStrands,

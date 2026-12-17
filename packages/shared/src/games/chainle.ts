@@ -37,6 +37,8 @@ export const chainle: GameDef = {
   canFail: false,
   unit: "points",
   url: "https://chainle.io/",
+  icon: "/games/chainle.svg",
+  color: "#e3b452",
   parse: parseChainle,
   format: (r) => `${r.score ?? 0} pts`,
 };

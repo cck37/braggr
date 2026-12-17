@@ -40,6 +40,8 @@ export const bandle: GameDef = {
   scoring: "GUESSES",
   lowerIsBetter: true,
   url: "https://bandle.app/daily",
+  icon: "/games/bandle.png",
+  color: "#cc412c",
   maxScore: 6,
   canFail: true,
   unit: "guesses",

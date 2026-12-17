@@ -69,6 +69,8 @@ export const cluesBySam: GameDef = {
   scoring: "TIME",
   lowerIsBetter: true,
   url: "https://cluesbysam.com",
+  icon: "/games/clues-by-sam.png",
+  color: "#c6952a",
   canFail: false,
   unit: "minutes",
   keyedByDate: true,

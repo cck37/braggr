@@ -19,6 +19,7 @@ import {
 } from "@/lib/queries";
 import { games, type GameDef } from "@braggr/shared";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { GameIcon, gameTint } from "@/components/game-icon";
 
 type GroupSummary = { id: string; name: string; memberCount: number };
 
@@ -89,7 +90,8 @@ export function HomePage() {
                 // Rendered as a link when the game has a URL.
                 nativeButton={!g.url}
                 variant="outline"
-                className="bg-accent"
+                className="bg-game-tint"
+                style={gameTint(g.id)}
                 disabled={!g.url}
                 size="lg"
                 render={
@@ -98,6 +100,7 @@ export function HomePage() {
                   ) : undefined
                 }
               >
+                <GameIcon gameId={g.id} />
                 {g.name}
               </Button>
             ))

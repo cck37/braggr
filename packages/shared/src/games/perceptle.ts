@@ -40,6 +40,8 @@ export const perceptle: GameDef = {
   scoring: "POINTS",
   lowerIsBetter: false,
   url: "https://perceptle.com",
+  icon: "/games/perceptle.svg",
+  color: "#ca591d",
   canFail: false,
   unit: "points",
   parse: parsePerceptle,

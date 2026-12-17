@@ -39,6 +39,8 @@ export const wordle: GameDef = {
   scoring: "GUESSES",
   lowerIsBetter: true,
   url: "https://www.nytimes.com/games/wordle",
+  icon: "/games/wordle.svg",
+  color: "#e3e3e1",
   maxScore: 6,
   canFail: true,
   unit: "guesses",

@@ -44,6 +44,8 @@ export const betweenle: GameDef = {
   scoring: "POINTS",
   lowerIsBetter: false,
   url: "https://betweenle.com",
+  icon: "/games/betweenle.webp",
+  color: "#ec6a05",
   maxScore: 5,
   canFail: true,
   unit: "points",

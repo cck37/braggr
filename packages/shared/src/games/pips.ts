@@ -41,6 +41,8 @@ export const pips: GameDef = {
   name: "Pips",
   scoring: "TIME",
   url: "https://www.nytimes.com/games/pips",
+  icon: "/games/pips.svg",
+  color: "#daa8d0",
   lowerIsBetter: true,
   canFail: false,
   unit: "seconds",

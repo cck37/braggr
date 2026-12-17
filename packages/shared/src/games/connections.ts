@@ -43,6 +43,8 @@ export const connections: GameDef = {
   scoring: "GUESSES",
   lowerIsBetter: true,
   url: "https://www.nytimes.com/games/connections",
+  icon: "/games/connections.svg",
+  color: "#b4a8ff",
   maxScore: MAX_MISTAKES,
   canFail: true,
   unit: "mistakes",

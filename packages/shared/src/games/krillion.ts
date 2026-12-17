@@ -44,6 +44,8 @@ export const krillion: GameDef = {
   canFail: false,
   unit: "points",
   url: "https://krillion.io/",
+  icon: "/games/krillion.png",
+  color: "#fa345c",
   parse: parseKrillion,
   format: (r) => `${r.score ?? 0} pts`,
 };
