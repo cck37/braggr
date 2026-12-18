@@ -1,0 +1,122 @@
+# Production stack for one small server: Caddy (HTTPS), the app, and Postgres.
+# It is meant for a server with 1 GB of RAM or more. Copy this folder's files
+# to /opt/braggr on the server, fill in .env, and run `docker compose up -d`.
+# See "Deploy to a server" in README.md.
+#
+# Not the same as ../docker-compose.yml, which is for development: that one
+# opens the database to the whole network and uses a known password.
+name: braggr
+
+# Docker keeps every log line forever by default. This keeps the last 30 MB per container.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+# The memory limits below are caps, not reservations. They come from a load
+# test (24 people at once, about 190 requests per second, with a backup running):
+# the app peaked at 174 MB, Postgres at 49 MB, Caddy at 19 MB and a backup at 6 MB.
+# They are set well above that, so a runaway process is stopped before it takes
+# the whole server down with it.
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp" # HTTP/3
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # The certificate lives here. Keep this volume, or Caddy asks Let's Encrypt
+      # for a new one on every start and runs into its rate limits.
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+    logging: *logging
+    mem_limit: 64m
+
+  app:
+    image: ghcr.io/cck37/braggr:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    # No ports are published. Only Caddy can reach the app, over this stack's
+    # private network. The app trusts the X-Forwarded-For header Caddy sets, so
+    # it must never be reachable any other way.
+    environment:
+      DATABASE_URL: postgresql://braggr:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/braggr
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set BETTER_AUTH_SECRET in .env}
+      BETTER_AUTH_URL: https://${DOMAIN}
+      TRUSTED_ORIGINS: https://${DOMAIN}
+      PORT: "3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    logging: *logging
+    mem_limit: 256m
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: braggr
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: braggr
+    # Sized for a small server. The defaults assume far more memory than this.
+    command:
+      - postgres
+      - -c
+      - shared_buffers=64MB
+      - -c
+      - effective_cache_size=256MB
+      - -c
+      - work_mem=4MB
+      - -c
+      - maintenance_work_mem=32MB
+      - -c
+      - max_connections=30
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U braggr -d braggr"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    logging: *logging
+    mem_limit: 256m
+
+  # Writes a compressed copy of the database every 24 hours and keeps 7 days of
+  # them in ./backups. These sit on the same disk as the database, so they do
+  # not protect against losing the server. Copy them somewhere else too.
+  backup:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: braggr
+      PGDATABASE: braggr
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./backups:/backups
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while true; do
+          file=/backups/braggr-$$(date +%Y-%m-%d-%H%M).sql.gz
+          pg_dump --clean --if-exists | gzip > "$$file.part" && mv "$$file.part" "$$file"
+          find /backups -name 'braggr-*.sql.gz' -mtime +7 -delete
+          sleep 86400
+        done
+    logging: *logging
+    mem_limit: 32m
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:
