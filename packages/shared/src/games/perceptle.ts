@@ -13,7 +13,8 @@ import { lines, puzzleNumber } from "./util.ts";
  * Higher is better. Perceptle can't be lost.
  */
 
-const HEADER = /Perceptle\s+#\s*([\d,.]+)\s*[-–]\s*([A-F][+-]?)\s*\((\d+)\)/i;
+const HEADER =
+  /Perceptle\s+#\s*([\d,.]+)\s*(🃏)?\s*[-–]\s*([A-F][+-]?)\s*\((\d+)\)/i;
 const ROUNDS = /^(?:\S+\s+\d+\s*){2,}$/u;
 
 export function parsePerceptle(text: string): ParsedResult | null {
@@ -23,12 +24,13 @@ export function parsePerceptle(text: string): ParsedResult | null {
   return {
     gameId: "perceptle",
     puzzleKey: puzzleNumber(m[1]!),
-    score: Number(m[3]),
+    score: Number(m[4]),
     maxScore: null,
     failed: false,
     grid: null,
     details: {
-      grade: m[2]!.toUpperCase(),
+      grade: m[3]!.toUpperCase(),
+      ...(m[2] ? { mode: "joker" } : undefined),
       ...(rounds && { rounds: rounds.replace(/\s+/g, " ") }),
     },
   };

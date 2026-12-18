@@ -27,12 +27,18 @@ export function puzzleLabel(gameId: string, key: string) {
   return `#${key}`;
 }
 
+const modeLabels: Record<string, string> = {
+  hard: "Hard mode",
+  joker: "Joker",
+};
+
 /** Details worth showing next to the score; difficulty is already in the label. */
 function detailChips(details: ResultView["details"]) {
   if (!details) return [];
   const chips: string[] = [];
   if (details.grade) chips.push(`Grade ${details.grade}`);
-  if (details.mode === "hard") chips.push("Hard mode");
+  if (details.mode && modeLabels[details.mode])
+    chips.push(modeLabels[details.mode] as string);
   if (details.title) chips.push(`“${details.title}”`);
   return chips;
 }
