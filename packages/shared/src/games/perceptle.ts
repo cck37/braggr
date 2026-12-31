@@ -14,7 +14,7 @@ import { lines, puzzleNumber } from "./util.ts";
  */
 
 const HEADER =
-  /Perceptle\s+#\s*([\d,.]+)\s*(🃏)?\s*[-–]\s*([A-F][+-]?)\s*\((\d+)\)/i;
+  /Perceptle\s+#\s*([\d,.]+)\s*(🃏)?\s*[-–]\s*([A-FS][+-]?)\s*\((\d+)\)/i;
 const ROUNDS = /^(?:\S+\s+\d+\s*){2,}$/u;
 
 export function parsePerceptle(text: string): ParsedResult | null {
