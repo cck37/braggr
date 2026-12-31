@@ -31,7 +31,6 @@ function GroupDay({ group, date }: { group: GroupSummary; date: string }) {
   const { data, isPending, isError, error } = useQuery(
     feedQuery(group.id, date),
   );
-  const played = data?.games.filter((g) => g.results.length > 0) ?? [];
 
   return (
     <section className="flex flex-col gap-3">
@@ -46,12 +45,12 @@ function GroupDay({ group, date }: { group: GroupSummary; date: string }) {
         <FeedSkeleton />
       ) : isError ? (
         <p className="text-destructive">{errorMessage(error)}</p>
-      ) : played.length === 0 ? (
+      ) : data?.games?.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           No scores {date === todayLocal() ? "yet today" : "this day"}.
         </p>
       ) : (
-        played.map((g) => (
+        data?.games.map((g) => (
           <GameSection key={g.id} groupId={group.id} game={g} />
         ))
       )}
