@@ -95,6 +95,13 @@ They can change it in Settings afterwards:
 docker compose exec app bun run scripts/reset-password.ts them@example.com '<temporary password>' --verify
 ```
 
+To move someone to a working email, for example after a made-up one, run this. The new address starts unconfirmed, so
+they get a link there the next time they sign in:
+
+```sh
+docker compose exec app bun run scripts/change-email.ts old@example.com new@example.com
+```
+
 ### Backups
 
 The `backup` service writes a compressed dump to `/opt/braggr/backups` every 24 hours and keeps seven days of them.
