@@ -97,6 +97,8 @@ export function AuthPage({
   const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  // Set once an email with a confirmation link has been sent.
+  const [checkInbox, setCheckInbox] = useState(false);
 
   const set =
     (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
@@ -106,21 +108,49 @@ export function AuthPage({
     e.preventDefault();
     setPending(true);
     setError(null);
-    const { error } = isSignUp
+    const callbackURL = safeRedirect(redirect);
+    const { data, error } = isSignUp
       ? await authClient.signUp.email({
           name: form.name.trim(),
           email: form.email.trim(),
           password: form.password,
+          callbackURL,
         })
       : await authClient.signIn.email({
           email: form.email.trim(),
           password: form.password,
+          callbackURL,
         });
     setPending(false);
+    if (error?.code === "EMAIL_NOT_VERIFIED") return setCheckInbox(true);
     if (error) return setError(error.message ?? "Something went wrong");
+    // No session yet: the server wants the email confirmed first.
+    if (isSignUp && data && !("token" in data && data.token))
+      return setCheckInbox(true);
     await queryClient.invalidateQueries({ queryKey: sessionQuery.queryKey });
     router.history.push(safeRedirect(redirect));
   };
+
+  if (checkInbox) {
+    return (
+      <CenteredPage>
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-2xl">Check your email</CardTitle>
+            <CardDescription>
+              We sent a link to {form.email.trim()}. Open it to confirm your
+              address, and you'll be signed in.
+            </CardDescription>
+          </CardHeader>
+          <CardFooter>
+            <Button variant="outline" onClick={() => setCheckInbox(false)}>
+              Back
+            </Button>
+          </CardFooter>
+        </Card>
+      </CenteredPage>
+    );
+  }
 
   return (
     <CenteredPage>
@@ -175,6 +205,14 @@ export function AuthPage({
                   onChange={set("password")}
                 />
               </Field>
+              {!isSignUp && (
+                <Link
+                  to="/forgot-password"
+                  className="text-sm underline underline-offset-4"
+                >
+                  Forgot your password?
+                </Link>
+              )}
               {error && <FieldError>{error}</FieldError>}
             </FieldGroup>
           </CardContent>

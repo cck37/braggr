@@ -99,6 +99,34 @@ const signUpRoute = createRoute({
   },
 });
 
+const forgotPasswordRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/forgot-password",
+  beforeLoad: signedOutOnly,
+  component: lazyPage(
+    () => import("@/pages/password"),
+    (m) => m.ForgotPasswordPage,
+  ),
+});
+
+// The reset email links here with ?token=... (or ?error=INVALID_TOKEN).
+const resetPasswordRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/reset-password",
+  validateSearch: (s: Record<string, unknown>) => ({
+    token: typeof s.token === "string" ? s.token : undefined,
+    error: typeof s.error === "string" ? s.error : undefined,
+  }),
+  component: lazyPage(
+    () => import("@/pages/password"),
+    ({ ResetPasswordPage }) =>
+      function ResetPassword() {
+        const { token, error } = resetPasswordRoute.useSearch();
+        return <ResetPasswordPage token={token} invalid={Boolean(error)} />;
+      },
+  ),
+});
+
 // Works signed in or out; the page offers sign-up with a redirect back.
 const joinRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -225,6 +253,8 @@ const memberStatsRoute = createRoute({
 const routeTree = rootRoute.addChildren([
   signInRoute,
   signUpRoute,
+  forgotPasswordRoute,
+  resetPasswordRoute,
   joinRoute,
   authedRoute.addChildren([
     onboardingRoute,

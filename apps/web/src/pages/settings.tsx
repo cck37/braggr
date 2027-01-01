@@ -177,6 +177,75 @@ function AvatarCard({
   );
 }
 
+function PasswordCard() {
+  const [current, setCurrent] = useState("");
+  const [next, setNext] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Password</CardTitle>
+        <CardDescription>
+          Other devices are signed out when you change it.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form
+          className="flex flex-col gap-4"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setSaving(true);
+            const { error } = await authClient.changePassword({
+              currentPassword: current,
+              newPassword: next,
+              revokeOtherSessions: true,
+            });
+            setSaving(false);
+            if (error)
+              return toast.error(error.message ?? "Couldn't change it");
+            setCurrent("");
+            setNext("");
+            toast.success("Password changed");
+          }}
+        >
+          <Field>
+            <FieldLabel htmlFor="current-password">Current password</FieldLabel>
+            <Input
+              id="current-password"
+              type="password"
+              autoComplete="current-password"
+              required
+              value={current}
+              onChange={(e) => setCurrent(e.target.value)}
+            />
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="new-password">New password</FieldLabel>
+            <Input
+              id="new-password"
+              type="password"
+              autoComplete="new-password"
+              required
+              minLength={8}
+              value={next}
+              onChange={(e) => setNext(e.target.value)}
+            />
+          </Field>
+          <Button
+            type="submit"
+            className="self-start"
+            disabled={saving || !current || next.length < 8}
+          >
+            {saving && <Spinner />}
+            Change password
+          </Button>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}
+
 export function SettingsPage() {
   const { data: session } = useQuery(sessionQuery);
   if (!session) return null;
@@ -188,6 +257,7 @@ export function SettingsPage() {
       <AvatarCard name={user.name} current={user.image ?? null} />
       {/* key: start over from the saved name after it changes. */}
       <NameCard key={user.name} current={user.name} />
+      <PasswordCard />
     </div>
   );
 }

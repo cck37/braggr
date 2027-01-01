@@ -71,6 +71,30 @@ For a small VPS. The `deploy/` folder is the production setup: Caddy for HTTPS, 
 the image, pushes it to GitHub's container registry, and updates the server over SSH.
 The site is briefly unavailable while the app container restarts and applies migrations.
 
+### Email
+
+Braggr sends two kinds of mail through [Resend](https://resend.com): a link to confirm your address after sign-up, and a
+password reset link. Resend sends over HTTPS, so it works even where a host blocks SMTP.
+
+1. Create a Resend account and add your domain under Domains. Resend shows a few DNS records. Add them at your DNS host,
+   then click Verify in Resend.
+2. Create an API key with permission to send.
+3. In `/opt/braggr/.env` on the server, set `RESEND_API_KEY` and `EMAIL_FROM`, for example
+   `EMAIL_FROM=Braggr <noreply@braggr.day>`. Then run `docker compose up -d app`.
+
+With a key set, everyone must confirm their email before signing in. Existing accounts get a link the next time they try.
+Without a key, nothing is sent, and the app works as before. In development, the messages are printed in the server log.
+Send a test reset to yourself before telling anyone.
+
+### Locked-out users
+
+If someone can't get email, for example a made-up address, set a password for them and mark the address confirmed.
+They can change it in Settings afterwards:
+
+```sh
+docker compose exec app bun run scripts/reset-password.ts them@example.com '<temporary password>' --verify
+```
+
 ### Backups
 
 The `backup` service writes a compressed dump to `/opt/braggr/backups` every 24 hours and keeps seven days of them.
