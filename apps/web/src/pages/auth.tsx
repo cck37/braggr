@@ -21,69 +21,68 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { authClient } from "@/lib/auth-client";
 import { safeRedirect, sessionQuery } from "@/lib/queries";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { useLocalStorage } from "@/hooks/useLocalStorage";
+// import {
+//   AlertDialog,
+//   AlertDialogAction,
+//   AlertDialogContent,
+//   AlertDialogDescription,
+//   AlertDialogFooter,
+//   AlertDialogHeader,
+//   AlertDialogTitle,
+// } from "@/components/ui/alert-dialog";
+// import { useLocalStorage } from "@/hooks/useLocalStorage";
 
 /** TEMP: shown on the sign-in and sign-up pages while Braggr is in beta. */
-function BetaNotice() {
-  const [seen, setSeen] = useLocalStorage("beta-notice-open", false);
-  return (
-    <AlertDialog open={!seen} onOpenChange={setSeen}>
-      <AlertDialogContent className="data-[size=default]:sm:max-w-md">
-        <AlertDialogHeader>
-          <AlertDialogTitle className="text-lg">
-            Hey friend, thanks for trying it out. This is still in beta
-          </AlertDialogTitle>
-          {/* Rendered as a div: the default <p> can't contain a list. */}
-          <AlertDialogDescription
-            render={<div />}
-            className="flex flex-col gap-3 text-start"
-          >
-            <p>Few things to know before you use this:</p>
-            <ul className="flex list-disc flex-col gap-2 ps-5">
-              <li>
-                <b>This is a beta app.</b> It's not polished, and it's not fully
-                tested. Expect things to be a bit slow, broken, or janky
-              </li>
-              <li>
-                <b>
-                  Also all data will be automatically deleted within 30 days.
-                </b>{" "}
-                This domain and what's on here is intended to be a temporary
-                place to see if this is even worth doing
-              </li>
-              <li>
-                <b>
-                  Also also please don't feel the need to provide a real email
-                  or password.
-                </b>{" "}
-                I used standard security practices but I haven't put it through
-                its paces yet. No actual email verification is required.
-              </li>
-            </ul>
-            <p>
-              Thanks again for trying it out! Hope the name doesn't remind you
-              of a certain <i>other</i> app. I promise I like Sarah
-            </p>
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogAction onClick={() => setSeen(true)}>
-            Ok, dude, whatever
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
-  );
-}
+// function BetaNotice() {
+//   const [seen, setSeen] = useLocalStorage("beta-notice-open", false);
+//   return (
+//     <AlertDialog open={!seen} onOpenChange={setSeen}>
+//       <AlertDialogContent className="data-[size=default]:sm:max-w-md">
+//         <AlertDialogHeader>
+//           <AlertDialogTitle className="text-lg">
+//             Hey friend, thanks for trying it out. This is still in beta
+//           </AlertDialogTitle>
+//           <AlertDialogDescription
+//             render={<div />}
+//             className="flex flex-col gap-3 text-start"
+//           >
+//             <p>Few things to know before you use this:</p>
+//             <ul className="flex list-disc flex-col gap-2 ps-5">
+//               <li>
+//                 <b>This is a beta app.</b> It's not polished, and it's not fully
+//                 tested. Expect things to be a bit slow, broken, or janky
+//               </li>
+//               <li>
+//                 <b>
+//                   Also all data will be automatically deleted within 30 days.
+//                 </b>{" "}
+//                 This domain and what's on here is intended to be a temporary
+//                 place to see if this is even worth doing
+//               </li>
+//               <li>
+//                 <b>
+//                   Also also please don't feel the need to provide a real email
+//                   or password.
+//                 </b>{" "}
+//                 I used standard security practices but I haven't put it through
+//                 its paces yet. No actual email verification is required.
+//               </li>
+//             </ul>
+//             <p>
+//               Thanks again for trying it out! Hope the name doesn't remind you
+//               of a certain <i>other</i> app. I promise I like Sarah
+//             </p>
+//           </AlertDialogDescription>
+//         </AlertDialogHeader>
+//         <AlertDialogFooter>
+//           <AlertDialogAction onClick={() => setSeen(true)}>
+//             Ok, dude, whatever
+//           </AlertDialogAction>
+//         </AlertDialogFooter>
+//       </AlertDialogContent>
+//     </AlertDialog>
+//   );
+// }
 
 export function AuthPage({
   mode,
@@ -125,7 +124,7 @@ export function AuthPage({
 
   return (
     <CenteredPage>
-      <BetaNotice />
+      {/* <BetaNotice /> */}
       <Card>
         <CardHeader>
           <CardTitle className="text-2xl">
