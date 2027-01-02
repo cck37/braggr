@@ -20,6 +20,9 @@ import {
 import { games, type GameDef } from "@braggr/shared";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { GameIcon, gameTint } from "@/components/game-icon";
+import { PostResultDialog } from "@/components/post-result-dialog";
+import { DialogTrigger } from "@/components/ui/dialog";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 
 type GroupSummary = { id: string; name: string; memberCount: number };
 
@@ -84,24 +87,40 @@ export function HomePage() {
             </span>
           ) : (
             gamesLeft.map((g) => (
-              <Button
-                key={g.id}
-                // Rendered as a link when the game has a URL.
-                nativeButton={!g.url}
-                variant="outline"
-                className="bg-game-tint"
-                style={gameTint(g.id)}
-                disabled={!g.url}
-                size="lg"
-                render={
-                  g.url ? (
-                    <a href={g.url} target="_blank" rel="noreferrer" />
-                  ) : undefined
-                }
-              >
-                <GameIcon gameId={g.id} />
-                {g.name}
-              </Button>
+              <Card key={g.id} className="w-44 pt-0 pb-0">
+                <CardHeader
+                  className="flex flex-col items-start gap-2 border-b-2 bg-game-tint py-3"
+                  style={gameTint(g.id)}
+                >
+                  <CardTitle className="flex items-center gap-2">
+                    <GameIcon gameId={g.id} />
+                    {g.name}
+                  </CardTitle>
+                  <div className="flex items-center gap-2">
+                    {g.url && (
+                      <Button
+                        nativeButton={false}
+                        size="xs"
+                        render={
+                          <a href={g.url} target="_blank" rel="noreferrer" />
+                        }
+                      >
+                        Play
+                      </Button>
+                    )}
+                    <PostResultDialog
+                      gameId={g.id}
+                      trigger={
+                        <DialogTrigger
+                          render={<Button variant="outline" size="xs" />}
+                        >
+                          Post yours
+                        </DialogTrigger>
+                      }
+                    />
+                  </div>
+                </CardHeader>
+              </Card>
             ))
           )}
         </div>
