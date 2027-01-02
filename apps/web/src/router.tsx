@@ -10,6 +10,7 @@ import {
 } from "@tanstack/react-router";
 import type { ComponentType } from "react";
 import { AppShell, CenteredPage } from "@/components/app-shell";
+import { DefunctNotice } from "@/components/defunct-notice";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { Toaster } from "@/components/ui/sonner";
@@ -47,6 +48,7 @@ const rootRoute = createRootRouteWithContext<Ctx>()({
   component: () => (
     <>
       <Outlet />
+      <DefunctNotice />
       <Toaster position="top-center" />
     </>
   ),
